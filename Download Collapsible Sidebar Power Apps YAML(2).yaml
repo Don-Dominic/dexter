@@ -1,0 +1,494 @@
+- conCleanSidebarShell:
+    Control: GroupContainer
+    Variant: ManualLayout
+    Properties:
+      Width: =Parent.Width
+      Height: =Parent.Height
+      X: =0
+      Y: =0
+      Fill: =RGBA(255,255,255,1)
+    Children:
+    - shpSidebar:
+        Control: Classic/Rectangle
+        Properties:
+          X: =0
+          Y: =0
+          Width: =If(Coalesce(gblShellFolded,false), 68, 232)
+          Height: =Parent.Height
+          Fill: =If(Coalesce(gblShellDark,false), RGBA(15,23,42,1), RGBA(248,250,252,1))
+          Visible: =Parent.Width >= 768
+    - lblBrandMark:
+        Control: Classic/Label
+        Properties:
+          Text: ="▦"
+          X: =18
+          Y: =18
+          Width: =32
+          Height: =38
+          Size: =22
+          Color: =If(Coalesce(gblShellDark,false), RGBA(255,255,255,1), RGBA(79,70,229,1))
+          Visible: =Coalesce(gblShellShowBrand,true) && Parent.Width >= 768
+          Align: =Align.Center
+    - lblBrandName:
+        Control: Classic/Label
+        Properties:
+          Text: ="Contoso Ops"
+          X: =54
+          Y: =21
+          Width: =154
+          Height: =32
+          Size: =16
+          FontWeight: =FontWeight.Semibold
+          Color: =If(Coalesce(gblShellDark,false), RGBA(255,255,255,1), RGBA(15,23,42,1))
+          Visible: =Coalesce(gblShellShowBrand,true) && (Parent.Width >= 768) && !Coalesce(gblShellFolded,false)
+    - btnFold:
+        Control: Classic/Button
+        Properties:
+          Text: =If(Coalesce(gblShellFolded,false), "›", "‹")
+          X: =If(Coalesce(gblShellFolded,false), 68, 232) - 37
+          Y: =21
+          Width: =28
+          Height: =30
+          Size: =15
+          Fill: =If(Coalesce(gblShellDark,false), RGBA(51,65,85,1), RGBA(226,232,240,1))
+          Color: =If(Coalesce(gblShellDark,false), RGBA(255,255,255,1), RGBA(15,23,42,1))
+          BorderThickness: =0
+          OnSelect: =Set(gblShellFolded, !Coalesce(gblShellFolded,false))
+          Visible: =Parent.Width >= 768
+    - lblSectionMain:
+        Control: Classic/Label
+        Properties:
+          Text: ="MAIN"
+          X: =18
+          Y: =87
+          Width: =170
+          Height: =20
+          Size: =9
+          FontWeight: =FontWeight.Semibold
+          Color: =If(Coalesce(gblShellDark,false), RGBA(148,163,184,1), RGBA(100,116,139,1))
+          Visible: =(Parent.Width >= 768) && !Coalesce(gblShellFolded,false)
+    - lblSectionManage:
+        Control: Classic/Label
+        Properties:
+          Text: ="MANAGE"
+          X: =18
+          Y: =268
+          Width: =170
+          Height: =20
+          Size: =9
+          FontWeight: =FontWeight.Semibold
+          Color: =If(Coalesce(gblShellDark,false), RGBA(148,163,184,1), RGBA(100,116,139,1))
+          Visible: =(Parent.Width >= 768) && !Coalesce(gblShellFolded,false)
+    - btnNavHome:
+        Control: Classic/Button
+        Properties:
+          Text: =If(Coalesce(gblShellFolded,false), "⌂", "⌂   Home")
+          X: =8
+          Y: =116
+          Width: =If(Coalesce(gblShellFolded,false), 68, 232) - 16
+          Height: =38
+          Align: =If(Coalesce(gblShellFolded,false), Align.Center, Align.Left)
+          Size: =12
+          Color: =If(Coalesce(gblShellPage,"Home") = "Home", RGBA(255,255,255,1), If(Coalesce(gblShellDark,false), RGBA(226,232,240,1), RGBA(15,23,42,1)))
+          Fill: =If(Coalesce(gblShellPage,"Home") = "Home", RGBA(79,70,229,1), If(Coalesce(gblShellDark,false), RGBA(15,23,42,1), RGBA(248,250,252,1)))
+          BorderThickness: =0
+          OnSelect: =Set(gblShellPage, "Home")
+          Visible: =Parent.Width >= 768
+    - btnNavRequests:
+        Control: Classic/Button
+        Properties:
+          Text: =If(Coalesce(gblShellFolded,false), "▤", "▤   Requests")
+          X: =8
+          Y: =160
+          Width: =If(Coalesce(gblShellFolded,false), 68, 232) - 16
+          Height: =38
+          Align: =If(Coalesce(gblShellFolded,false), Align.Center, Align.Left)
+          Size: =12
+          Color: =If(Coalesce(gblShellPage,"Home") = "Requests", RGBA(255,255,255,1), If(Coalesce(gblShellDark,false), RGBA(226,232,240,1), RGBA(15,23,42,1)))
+          Fill: =If(Coalesce(gblShellPage,"Home") = "Requests", RGBA(79,70,229,1), If(Coalesce(gblShellDark,false), RGBA(15,23,42,1), RGBA(248,250,252,1)))
+          BorderThickness: =0
+          OnSelect: =Set(gblShellPage, "Requests")
+          Visible: =Parent.Width >= 768
+    - btnNavApprovals:
+        Control: Classic/Button
+        Properties:
+          Text: =If(Coalesce(gblShellFolded,false), "✓", "✓   Approvals")
+          X: =8
+          Y: =204
+          Width: =If(Coalesce(gblShellFolded,false), 68, 232) - 16
+          Height: =38
+          Align: =If(Coalesce(gblShellFolded,false), Align.Center, Align.Left)
+          Size: =12
+          Color: =If(Coalesce(gblShellPage,"Home") = "Approvals", RGBA(255,255,255,1), If(Coalesce(gblShellDark,false), RGBA(226,232,240,1), RGBA(15,23,42,1)))
+          Fill: =If(Coalesce(gblShellPage,"Home") = "Approvals", RGBA(79,70,229,1), If(Coalesce(gblShellDark,false), RGBA(15,23,42,1), RGBA(248,250,252,1)))
+          BorderThickness: =0
+          OnSelect: =Set(gblShellPage, "Approvals")
+          Visible: =Parent.Width >= 768
+    - btnNavPeople:
+        Control: Classic/Button
+        Properties:
+          Text: =If(Coalesce(gblShellFolded,false), "♙", "♙   People")
+          X: =8
+          Y: =298
+          Width: =If(Coalesce(gblShellFolded,false), 68, 232) - 16
+          Height: =38
+          Align: =If(Coalesce(gblShellFolded,false), Align.Center, Align.Left)
+          Size: =12
+          Color: =If(Coalesce(gblShellPage,"Home") = "People", RGBA(255,255,255,1), If(Coalesce(gblShellDark,false), RGBA(226,232,240,1), RGBA(15,23,42,1)))
+          Fill: =If(Coalesce(gblShellPage,"Home") = "People", RGBA(79,70,229,1), If(Coalesce(gblShellDark,false), RGBA(15,23,42,1), RGBA(248,250,252,1)))
+          BorderThickness: =0
+          OnSelect: =Set(gblShellPage, "People")
+          Visible: =Parent.Width >= 768
+    - btnNavReports:
+        Control: Classic/Button
+        Properties:
+          Text: =If(Coalesce(gblShellFolded,false), "▥", "▥   Reports")
+          X: =8
+          Y: =342
+          Width: =If(Coalesce(gblShellFolded,false), 68, 232) - 16
+          Height: =38
+          Align: =If(Coalesce(gblShellFolded,false), Align.Center, Align.Left)
+          Size: =12
+          Color: =If(Coalesce(gblShellPage,"Home") = "Reports", RGBA(255,255,255,1), If(Coalesce(gblShellDark,false), RGBA(226,232,240,1), RGBA(15,23,42,1)))
+          Fill: =If(Coalesce(gblShellPage,"Home") = "Reports", RGBA(79,70,229,1), If(Coalesce(gblShellDark,false), RGBA(15,23,42,1), RGBA(248,250,252,1)))
+          BorderThickness: =0
+          OnSelect: =Set(gblShellPage, "Reports")
+          Visible: =Parent.Width >= 768
+    - btnNavSettings:
+        Control: Classic/Button
+        Properties:
+          Text: =If(Coalesce(gblShellFolded,false), "⚙", "⚙   Settings")
+          X: =8
+          Y: =386
+          Width: =If(Coalesce(gblShellFolded,false), 68, 232) - 16
+          Height: =38
+          Align: =If(Coalesce(gblShellFolded,false), Align.Center, Align.Left)
+          Size: =12
+          Color: =If(Coalesce(gblShellPage,"Home") = "Settings", RGBA(255,255,255,1), If(Coalesce(gblShellDark,false), RGBA(226,232,240,1), RGBA(15,23,42,1)))
+          Fill: =If(Coalesce(gblShellPage,"Home") = "Settings", RGBA(79,70,229,1), If(Coalesce(gblShellDark,false), RGBA(15,23,42,1), RGBA(248,250,252,1)))
+          BorderThickness: =0
+          OnSelect: =Set(gblShellPage, "Settings")
+          Visible: =Parent.Width >= 768
+    - lblUserAvatar:
+        Control: Classic/Label
+        Properties:
+          Text: =Upper(Left(User().FullName,1)) & Upper(Left(Last(Split(User().FullName," ")).Value,1))
+          X: =16
+          Y: =Parent.Height - 72
+          Width: =36
+          Height: =36
+          Align: =Align.Center
+          Size: =13
+          FontWeight: =FontWeight.Bold
+          Color: =RGBA(255,255,255,1)
+          Fill: =RGBA(79,70,229,1)
+          Visible: =(Parent.Width >= 768) && Coalesce(gblShellShowUser,true)
+    - lblUserName:
+        Control: Classic/Label
+        Properties:
+          Text: =User().FullName
+          X: =61
+          Y: =Parent.Height - 75
+          Width: =160
+          Height: =27
+          Size: =11
+          FontWeight: =FontWeight.Semibold
+          Color: =If(Coalesce(gblShellDark,false), RGBA(255,255,255,1), RGBA(15,23,42,1))
+          Visible: =(Parent.Width >= 768) && Coalesce(gblShellShowUser,true) && !Coalesce(gblShellFolded,false)
+    - lblUserEmail:
+        Control: Classic/Label
+        Properties:
+          Text: =User().Email
+          X: =61
+          Y: =Parent.Height - 49
+          Width: =160
+          Height: =24
+          Size: =8
+          Color: =If(Coalesce(gblShellDark,false), RGBA(148,163,184,1), RGBA(100,116,139,1))
+          Visible: =(Parent.Width >= 768) && Coalesce(gblShellShowUser,true) && !Coalesce(gblShellFolded,false)
+    - shpMain:
+        Control: Classic/Rectangle
+        Properties:
+          X: =If(Parent.Width < 768, 0, If(Coalesce(gblShellFolded,false), 68, 232))
+          Y: =0
+          Width: =Parent.Width - (If(Parent.Width < 768, 0, If(Coalesce(gblShellFolded,false), 68, 232)))
+          Height: =Parent.Height
+          Fill: =If(Coalesce(gblShellDark,false), RGBA(15,23,42,1), RGBA(255,255,255,1))
+    - shpTopBar:
+        Control: Classic/Rectangle
+        Properties:
+          X: =If(Parent.Width < 768, 0, If(Coalesce(gblShellFolded,false), 68, 232))
+          Y: =0
+          Width: =Parent.Width - (If(Parent.Width < 768, 0, If(Coalesce(gblShellFolded,false), 68, 232)))
+          Height: =76
+          Fill: =If(Coalesce(gblShellDark,false), RGBA(30,41,59,1), RGBA(255,255,255,1))
+    - lblPageTitle:
+        Control: Classic/Label
+        Properties:
+          Text: =Coalesce(gblShellPage,"Home")
+          X: =If(Parent.Width < 768, 0, If(Coalesce(gblShellFolded,false), 68, 232)) + 24
+          Y: =19
+          Width: =Parent.Width - (If(Parent.Width < 768, 0, If(Coalesce(gblShellFolded,false), 68, 232))) - 220
+          Height: =36
+          Size: =22
+          FontWeight: =FontWeight.Semibold
+          Color: =If(Coalesce(gblShellDark,false), RGBA(255,255,255,1), RGBA(15,23,42,1))
+    - btnTheme:
+        Control: Classic/Button
+        Properties:
+          Text: =If(Coalesce(gblShellDark,false),"☀ Light","☾ Dark")
+          X: =If(Parent.Width < 768, 0, If(Coalesce(gblShellFolded,false), 68, 232)) + Parent.Width - (If(Parent.Width < 768, 0, If(Coalesce(gblShellFolded,false), 68, 232))) - 180
+          Y: =20
+          Width: =84
+          Height: =34
+          Size: =10
+          Fill: =If(Coalesce(gblShellDark,false), RGBA(51,65,85,1), RGBA(241,245,249,1))
+          Color: =If(Coalesce(gblShellDark,false), RGBA(255,255,255,1), RGBA(15,23,42,1))
+          BorderThickness: =0
+          OnSelect: =Set(gblShellDark,!Coalesce(gblShellDark,false))
+          Visible: =Coalesce(gblShellShowTheme,true)
+    - btnCustomize:
+        Control: Classic/Button
+        Properties:
+          Text: ="Customize"
+          X: =If(Parent.Width < 768, 0, If(Coalesce(gblShellFolded,false), 68, 232)) + Parent.Width - (If(Parent.Width < 768, 0, If(Coalesce(gblShellFolded,false), 68, 232))) - 94
+          Y: =20
+          Width: =86
+          Height: =34
+          Size: =10
+          Fill: =RGBA(79,70,229,1)
+          Color: =RGBA(255,255,255,1)
+          BorderThickness: =0
+          OnSelect: =Set(gblShellCustomize,!Coalesce(gblShellCustomize,false))
+    - shpContent:
+        Control: Classic/Rectangle
+        Properties:
+          X: =If(Parent.Width < 768, 0, If(Coalesce(gblShellFolded,false), 68, 232)) + 24
+          Y: =98
+          Width: =Parent.Width - (If(Parent.Width < 768, 0, If(Coalesce(gblShellFolded,false), 68, 232))) - 48
+          Height: =Parent.Height - If(Parent.Width < 768 && Coalesce(gblShellPhoneTabs,true), 204, 128)
+          Fill: =If(Coalesce(gblShellDark,false), RGBA(30,41,59,1), RGBA(248,250,252,1))
+          Visible: =Coalesce(gblShellShowContent,true)
+    - lblContentHeading:
+        Control: Classic/Label
+        Properties:
+          Text: =Coalesce(gblShellPage,"Home") & " workspace"
+          X: =If(Parent.Width < 768, 0, If(Coalesce(gblShellFolded,false), 68, 232)) + 48
+          Y: =125
+          Width: =Parent.Width - (If(Parent.Width < 768, 0, If(Coalesce(gblShellFolded,false), 68, 232))) - 96
+          Height: =40
+          Size: =20
+          FontWeight: =FontWeight.Semibold
+          Color: =If(Coalesce(gblShellDark,false), RGBA(255,255,255,1), RGBA(15,23,42,1))
+          Visible: =Coalesce(gblShellShowContent,true)
+    - lblContentHelp:
+        Control: Classic/Label
+        Properties:
+          Text: ="Your content goes here. Replace this region with your own forms, galleries and cards."
+          X: =If(Parent.Width < 768, 0, If(Coalesce(gblShellFolded,false), 68, 232)) + 48
+          Y: =178
+          Width: =Parent.Width - (If(Parent.Width < 768, 0, If(Coalesce(gblShellFolded,false), 68, 232))) - 96
+          Height: =70
+          Size: =12
+          Color: =If(Coalesce(gblShellDark,false), RGBA(203,213,225,1), RGBA(100,116,139,1))
+          Visible: =Coalesce(gblShellShowContent,true)
+          AutoHeight: =true
+    - shpPhoneBar:
+        Control: Classic/Rectangle
+        Properties:
+          X: =0
+          Y: =Parent.Height - 70
+          Width: =Parent.Width
+          Height: =70
+          Fill: =If(Coalesce(gblShellDark,false), RGBA(15,23,42,1), RGBA(255,255,255,1))
+          Visible: =Parent.Width < 768 && Coalesce(gblShellPhoneTabs,true)
+    - btnPhoneHome:
+        Control: Classic/Button
+        Properties:
+          Text: ="⌂" & Char(10) & "Home"
+          X: =Parent.Width * 0/5 + 2
+          Y: =Parent.Height - 66
+          Width: =Parent.Width/5 - 4
+          Height: =60
+          Size: =9
+          Color: =If(Coalesce(gblShellPage,"Home") = "Home", RGBA(255,255,255,1), If(Coalesce(gblShellDark,false), RGBA(203,213,225,1), RGBA(100,116,139,1)))
+          Fill: =If(Coalesce(gblShellPage,"Home") = "Home", RGBA(79,70,229,1), If(Coalesce(gblShellDark,false), RGBA(15,23,42,1), RGBA(255,255,255,1)))
+          BorderThickness: =0
+          OnSelect: =Set(gblShellPage,"Home")
+          Visible: =Parent.Width < 768 && Coalesce(gblShellPhoneTabs,true)
+    - btnPhoneRequests:
+        Control: Classic/Button
+        Properties:
+          Text: ="▤" & Char(10) & "Requests"
+          X: =Parent.Width * 1/5 + 2
+          Y: =Parent.Height - 66
+          Width: =Parent.Width/5 - 4
+          Height: =60
+          Size: =9
+          Color: =If(Coalesce(gblShellPage,"Home") = "Requests", RGBA(255,255,255,1), If(Coalesce(gblShellDark,false), RGBA(203,213,225,1), RGBA(100,116,139,1)))
+          Fill: =If(Coalesce(gblShellPage,"Home") = "Requests", RGBA(79,70,229,1), If(Coalesce(gblShellDark,false), RGBA(15,23,42,1), RGBA(255,255,255,1)))
+          BorderThickness: =0
+          OnSelect: =Set(gblShellPage,"Requests")
+          Visible: =Parent.Width < 768 && Coalesce(gblShellPhoneTabs,true)
+    - btnPhoneApprovals:
+        Control: Classic/Button
+        Properties:
+          Text: ="✓" & Char(10) & "Approvals"
+          X: =Parent.Width * 2/5 + 2
+          Y: =Parent.Height - 66
+          Width: =Parent.Width/5 - 4
+          Height: =60
+          Size: =9
+          Color: =If(Coalesce(gblShellPage,"Home") = "Approvals", RGBA(255,255,255,1), If(Coalesce(gblShellDark,false), RGBA(203,213,225,1), RGBA(100,116,139,1)))
+          Fill: =If(Coalesce(gblShellPage,"Home") = "Approvals", RGBA(79,70,229,1), If(Coalesce(gblShellDark,false), RGBA(15,23,42,1), RGBA(255,255,255,1)))
+          BorderThickness: =0
+          OnSelect: =Set(gblShellPage,"Approvals")
+          Visible: =Parent.Width < 768 && Coalesce(gblShellPhoneTabs,true)
+    - btnPhonePeople:
+        Control: Classic/Button
+        Properties:
+          Text: ="♙" & Char(10) & "People"
+          X: =Parent.Width * 3/5 + 2
+          Y: =Parent.Height - 66
+          Width: =Parent.Width/5 - 4
+          Height: =60
+          Size: =9
+          Color: =If(Coalesce(gblShellPage,"Home") = "People", RGBA(255,255,255,1), If(Coalesce(gblShellDark,false), RGBA(203,213,225,1), RGBA(100,116,139,1)))
+          Fill: =If(Coalesce(gblShellPage,"Home") = "People", RGBA(79,70,229,1), If(Coalesce(gblShellDark,false), RGBA(15,23,42,1), RGBA(255,255,255,1)))
+          BorderThickness: =0
+          OnSelect: =Set(gblShellPage,"People")
+          Visible: =Parent.Width < 768 && Coalesce(gblShellPhoneTabs,true)
+    - btnPhoneReports:
+        Control: Classic/Button
+        Properties:
+          Text: ="▥" & Char(10) & "Reports"
+          X: =Parent.Width * 4/5 + 2
+          Y: =Parent.Height - 66
+          Width: =Parent.Width/5 - 4
+          Height: =60
+          Size: =9
+          Color: =If(Coalesce(gblShellPage,"Home") = "Reports", RGBA(255,255,255,1), If(Coalesce(gblShellDark,false), RGBA(203,213,225,1), RGBA(100,116,139,1)))
+          Fill: =If(Coalesce(gblShellPage,"Home") = "Reports", RGBA(79,70,229,1), If(Coalesce(gblShellDark,false), RGBA(15,23,42,1), RGBA(255,255,255,1)))
+          BorderThickness: =0
+          OnSelect: =Set(gblShellPage,"Reports")
+          Visible: =Parent.Width < 768 && Coalesce(gblShellPhoneTabs,true)
+    - shpCustomize:
+        Control: Classic/Rectangle
+        Properties:
+          X: =Max(0,Parent.Width - 310)
+          Y: =76
+          Width: =Min(310,Parent.Width)
+          Height: =Parent.Height - 76
+          Fill: =If(Coalesce(gblShellDark,false), RGBA(30,41,59,1), RGBA(241,245,249,1))
+          Visible: =Coalesce(gblShellCustomize,false)
+    - lblCustomize:
+        Control: Classic/Label
+        Properties:
+          Text: ="CUSTOMIZE SHELL"
+          X: =Max(0,Parent.Width - 290)
+          Y: =93
+          Width: =258
+          Height: =31
+          Size: =14
+          FontWeight: =FontWeight.Bold
+          Color: =If(Coalesce(gblShellDark,false), RGBA(255,255,255,1), RGBA(15,23,42,1))
+          Visible: =Coalesce(gblShellCustomize,false)
+    - btnTogglegblShellShowBrand:
+        Control: Classic/Button
+        Properties:
+          Text: '="Brand: " & If(Coalesce(gblShellShowBrand,true),"ON","OFF")'
+          X: =Max(0,Parent.Width - 290)
+          Y: =145
+          Width: =260
+          Height: =38
+          Size: =11
+          Fill: =If(Coalesce(gblShellDark,false), RGBA(51,65,85,1), RGBA(255,255,255,1))
+          Color: =If(Coalesce(gblShellDark,false), RGBA(255,255,255,1), RGBA(15,23,42,1))
+          OnSelect: =Set(gblShellShowBrand,!Coalesce(gblShellShowBrand,true))
+          Visible: =Coalesce(gblShellCustomize,false)
+          BorderThickness: =0
+    - btnTogglegblShellShowTheme:
+        Control: Classic/Button
+        Properties:
+          Text: '="Theme switch: " & If(Coalesce(gblShellShowTheme,true),"ON","OFF")'
+          X: =Max(0,Parent.Width - 290)
+          Y: =190
+          Width: =260
+          Height: =38
+          Size: =11
+          Fill: =If(Coalesce(gblShellDark,false), RGBA(51,65,85,1), RGBA(255,255,255,1))
+          Color: =If(Coalesce(gblShellDark,false), RGBA(255,255,255,1), RGBA(15,23,42,1))
+          OnSelect: =Set(gblShellShowTheme,!Coalesce(gblShellShowTheme,true))
+          Visible: =Coalesce(gblShellCustomize,false)
+          BorderThickness: =0
+    - btnTogglegblShellShowUser:
+        Control: Classic/Button
+        Properties:
+          Text: '="Signed-in user: " & If(Coalesce(gblShellShowUser,true),"ON","OFF")'
+          X: =Max(0,Parent.Width - 290)
+          Y: =235
+          Width: =260
+          Height: =38
+          Size: =11
+          Fill: =If(Coalesce(gblShellDark,false), RGBA(51,65,85,1), RGBA(255,255,255,1))
+          Color: =If(Coalesce(gblShellDark,false), RGBA(255,255,255,1), RGBA(15,23,42,1))
+          OnSelect: =Set(gblShellShowUser,!Coalesce(gblShellShowUser,true))
+          Visible: =Coalesce(gblShellCustomize,false)
+          BorderThickness: =0
+    - btnTogglegblShellPhoneTabs:
+        Control: Classic/Button
+        Properties:
+          Text: '="Phone tab bar: " & If(Coalesce(gblShellPhoneTabs,true),"ON","OFF")'
+          X: =Max(0,Parent.Width - 290)
+          Y: =280
+          Width: =260
+          Height: =38
+          Size: =11
+          Fill: =If(Coalesce(gblShellDark,false), RGBA(51,65,85,1), RGBA(255,255,255,1))
+          Color: =If(Coalesce(gblShellDark,false), RGBA(255,255,255,1), RGBA(15,23,42,1))
+          OnSelect: =Set(gblShellPhoneTabs,!Coalesce(gblShellPhoneTabs,true))
+          Visible: =Coalesce(gblShellCustomize,false)
+          BorderThickness: =0
+    - btnTogglegblShellShowContent:
+        Control: Classic/Button
+        Properties:
+          Text: '="Content placeholder: " & If(Coalesce(gblShellShowContent,true),"ON","OFF")'
+          X: =Max(0,Parent.Width - 290)
+          Y: =325
+          Width: =260
+          Height: =38
+          Size: =11
+          Fill: =If(Coalesce(gblShellDark,false), RGBA(51,65,85,1), RGBA(255,255,255,1))
+          Color: =If(Coalesce(gblShellDark,false), RGBA(255,255,255,1), RGBA(15,23,42,1))
+          OnSelect: =Set(gblShellShowContent,!Coalesce(gblShellShowContent,true))
+          Visible: =Coalesce(gblShellCustomize,false)
+          BorderThickness: =0
+    - btnReset:
+        Control: Classic/Button
+        Properties:
+          Text: ="Reset to defaults"
+          X: =Max(0,Parent.Width - 290)
+          Y: =393
+          Width: =260
+          Height: =40
+          Fill: =RGBA(79,70,229,1)
+          Color: =RGBA(255,255,255,1)
+          Size: =11
+          BorderThickness: =0
+          OnSelect: =Set(gblShellPage,"Home"); Set(gblShellFolded,false); Set(gblShellDark,false); Set(gblShellShowBrand,true); Set(gblShellShowTheme,true); Set(gblShellShowUser,true); Set(gblShellPhoneTabs,true);
+            Set(gblShellShowContent,true)
+          Visible: =Coalesce(gblShellCustomize,false)
+    - btnCloseCustomize:
+        Control: Classic/Button
+        Properties:
+          Text: ="Close ×"
+          X: =Max(0,Parent.Width - 290)
+          Y: =449
+          Width: =260
+          Height: =38
+          Fill: =If(Coalesce(gblShellDark,false), RGBA(51,65,85,1), RGBA(255,255,255,1))
+          Color: =If(Coalesce(gblShellDark,false), RGBA(255,255,255,1), RGBA(15,23,42,1))
+          Size: =11
+          BorderThickness: =0
+          OnSelect: =Set(gblShellCustomize,false)
+          Visible: =Coalesce(gblShellCustomize,false)
