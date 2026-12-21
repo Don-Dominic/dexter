@@ -1,0 +1,772 @@
+# STEP 3 - Paste onto a screen (select the screen, then Ctrl+V; or Insert -> "Paste code" if your Studio offers it).
+# Requires Steps 1 and 2 first. Screen layout: Settings -> Display -> Responsive.
+# Pages: duplicate conPageHome for each extra item and change the name and the label in Visible.
+
+- conShell As groupContainer.manualLayoutContainer:
+    X: =0
+    Y: =0
+    Width: =Parent.Width
+    Height: =Parent.Height
+    Fill: =cContent
+    Children:
+
+    # ------------------------------ SIDEBAR (desktop / tablet) ------------------------------
+    - conSidebar As groupContainer.manualLayoutContainer:
+        X: =0
+        Y: =0
+        Width: =SideWidth
+        Height: =Parent.Height
+        Visible: =!IsMobile
+        Fill: =cSide
+        Children:
+        - lblLogo As label:
+            X: =If(varIsFolded, 16, 12)
+            Y: =12
+            Width: =32
+            Height: =32
+            Text: =Upper(Left(varBrand, 1))
+            Align: =Align.Center
+            Color: =Color.White
+            Fill: =cAccent
+            FontWeight: =FontWeight.Bold
+            RadiusTopLeft: =9
+            RadiusTopRight: =9
+            RadiusBottomLeft: =9
+            RadiusBottomRight: =9
+        - lblBrand As label:
+            X: =52
+            Y: =12
+            Width: =110
+            Height: =32
+            Text: =varBrand
+            Visible: =!varIsFolded
+            Color: =cInk
+            FontWeight: =FontWeight.Bold
+        - icoFold As icon.ChevronLeft:
+            Icon: =If(varIsFolded, Icon.ChevronRight, Icon.ChevronLeft)
+            X: =If(varIsFolded, 16, Parent.Width - 44)
+            Y: =If(varIsFolded, 56, 12)
+            Width: =28
+            Height: =28
+            Color: =cMuted
+            Tooltip: =If(varIsFolded, "Expand sidebar", "Collapse sidebar")
+            AccessibleLabel: =If(varIsFolded, "Expand sidebar", "Collapse sidebar")
+            OnSelect: =Set(varIsFolded, !varIsFolded)
+        - galNav As gallery.galleryVertical:
+            Items: =colNav
+            X: =8
+            Y: =If(varIsFolded, 96, 64)
+            Width: =Parent.Width - 16
+            Height: =Parent.Height - Self.Y - 64
+            TemplateSize: =44
+            TemplatePadding: =2
+            ShowScrollbar: =false
+            OnSelect: |-
+              =Set(varTappedIndex, ThisItem.Index);
+              Set(varTappedLabel, ThisItem.Label);
+              If(!IsBlank(ThisItem.Screen), Navigate(ThisItem.Screen, ScreenTransition.None))
+            Children:
+            - recNavBg As rectangle:
+                X: =0
+                Y: =0
+                Width: =Parent.TemplateWidth
+                Height: =Parent.TemplateHeight - 2
+                Fill: =If(ThisItem.Label = ActivePage, cAccent, Color.Transparent)
+                RadiusTopLeft: =9
+                RadiusTopRight: =9
+                RadiusBottomLeft: =9
+                RadiusBottomRight: =9
+            - icoNav As icon.Home:
+                Icon: =ThisItem.Icon
+                X: =If(varIsFolded, (Parent.TemplateWidth - 20) / 2, 12)
+                Y: =(Parent.TemplateHeight - 20) / 2 - 1
+                Width: =20
+                Height: =20
+                Color: =If(ThisItem.Label = ActivePage, Color.White, cMuted)
+                Tooltip: =If(varIsFolded, ThisItem.Label, "")
+                AccessibleLabel: =ThisItem.Label
+            - lblNav As label:
+                X: =44
+                Y: =0
+                Width: =Parent.TemplateWidth - 52
+                Height: =Parent.TemplateHeight - 2
+                Text: =ThisItem.Label
+                Visible: =!varIsFolded
+                Color: =If(ThisItem.Label = ActivePage, Color.White, cInk)
+                FontWeight: =FontWeight.Semibold
+                VerticalAlign: =VerticalAlign.Middle
+        - recFootLine As rectangle:
+            X: =0
+            Y: =Parent.Height - 56
+            Width: =Parent.Width
+            Height: =1
+            Fill: =cLine
+        - tglTheme As toggleSwitch:
+            X: =If(varIsFolded, 8, 16)
+            Y: =Parent.Height - 44
+            Width: =If(varIsFolded, 48, 150)
+            Default: =varIsDark
+            OnChange: =Set(varIsDark, Self.Value)
+            TrueText: =If(varIsFolded, "", "Dark mode")
+            FalseText: =If(varIsFolded, "", "Dark mode")
+            Tooltip: =If(varIsFolded, If(varIsDark, "Light mode", "Dark mode"), "")
+            AccessibleLabel: ="Dark mode"
+
+    # ------------------------------ MOBILE TOP BAR ------------------------------
+    - conMobileTop As groupContainer.manualLayoutContainer:
+        X: =0
+        Y: =0
+        Width: =Parent.Width
+        Height: =52
+        Visible: =IsMobile
+        Fill: =cSide
+        Children:
+        - lblMobileBrand As label:
+            X: =16
+            Y: =0
+            Width: =200
+            Height: =52
+            Text: =varBrand
+            Color: =cInk
+            FontWeight: =FontWeight.Bold
+            VerticalAlign: =VerticalAlign.Middle
+        - tglThemeMobile As toggleSwitch:
+            X: =Parent.Width - 150
+            Y: =10
+            Width: =140
+            Default: =varIsDark
+            OnChange: =Set(varIsDark, Self.Value)
+            TrueText: ="Dark"
+            FalseText: ="Dark"
+            AccessibleLabel: ="Dark mode"
+
+    # ------------------------------ CONTENT AREA (one container per page, auto-layout so it reflows) ------------------------------
+    - conContent As groupContainer.manualLayoutContainer:
+        X: =If(IsMobile, 0, SideWidth)
+        Y: =If(IsMobile, 52, 0)
+        Width: =Parent.Width - Self.X
+        Height: =Parent.Height - Self.Y - If(IsMobile, 64, 0)
+        Fill: =cContent
+        Children:
+        # The first page is also the fallback: ActivePage returns the first item while varTappedLabel is blank.
+        - conPageHome As groupContainer.verticalAutoLayoutContainer:
+            X: =0
+            Y: =0
+            Width: =Parent.Width
+            Height: =Parent.Height
+            Visible: =ActivePage = "Home"
+            LayoutGap: =12
+            PaddingTop: =If(IsMobile, 16, 24)
+            PaddingLeft: =If(IsMobile, 16, 24)
+            PaddingRight: =If(IsMobile, 16, 24)
+            PaddingBottom: =16
+            Children:
+            - lblHomeTitle As label:
+                Text: ="Home"
+                Size: =22
+                FontWeight: =FontWeight.Bold
+                Color: =cInk
+                AutoHeight: =true
+            - lblHomeSub As label:
+                Text: ="Visible when the tapped label equals Home. Put your own content here."
+                Color: =cMuted
+                AutoHeight: =true
+            - conHomeCards As groupContainer.horizontalAutoLayoutContainer:
+                LayoutWrap: =true
+                LayoutGap: =12
+                Height: =200
+                Children:
+            - conHomeCard1 As groupContainer.manualLayoutContainer:
+                LayoutMinWidth: =180
+                LayoutMinHeight: =88
+                FillPortions: =1
+                Height: =88
+                Fill: =cCard
+                BorderColor: =cLine
+                BorderThickness: =1
+                RadiusTopLeft: =12
+                RadiusTopRight: =12
+                RadiusBottomLeft: =12
+                RadiusBottomRight: =12
+                Children:
+                - lblHomeCard1Name As label:
+                    X: =16
+                    Y: =10
+                    Width: =Parent.Width - 32
+                    Height: =24
+                    Text: ="Metric A"
+                    Size: =11
+                    Color: =cMuted
+                - lblHomeCard1Value As label:
+                    X: =16
+                    Y: =34
+                    Width: =Parent.Width - 32
+                    Height: =40
+                    Text: ="2,481"
+                    Size: =22
+                    FontWeight: =FontWeight.Bold
+                    Color: =cInk
+            - conHomeCard2 As groupContainer.manualLayoutContainer:
+                LayoutMinWidth: =180
+                LayoutMinHeight: =88
+                FillPortions: =1
+                Height: =88
+                Fill: =cCard
+                BorderColor: =cLine
+                BorderThickness: =1
+                RadiusTopLeft: =12
+                RadiusTopRight: =12
+                RadiusBottomLeft: =12
+                RadiusBottomRight: =12
+                Children:
+                - lblHomeCard2Name As label:
+                    X: =16
+                    Y: =10
+                    Width: =Parent.Width - 32
+                    Height: =24
+                    Text: ="Metric B"
+                    Size: =11
+                    Color: =cMuted
+                - lblHomeCard2Value As label:
+                    X: =16
+                    Y: =34
+                    Width: =Parent.Width - 32
+                    Height: =40
+                    Text: ="51"
+                    Size: =22
+                    FontWeight: =FontWeight.Bold
+                    Color: =cInk
+            - conHomeCard3 As groupContainer.manualLayoutContainer:
+                LayoutMinWidth: =180
+                LayoutMinHeight: =88
+                FillPortions: =1
+                Height: =88
+                Fill: =cCard
+                BorderColor: =cLine
+                BorderThickness: =1
+                RadiusTopLeft: =12
+                RadiusTopRight: =12
+                RadiusBottomLeft: =12
+                RadiusBottomRight: =12
+                Children:
+                - lblHomeCard3Name As label:
+                    X: =16
+                    Y: =10
+                    Width: =Parent.Width - 32
+                    Height: =24
+                    Text: ="Metric C"
+                    Size: =11
+                    Color: =cMuted
+                - lblHomeCard3Value As label:
+                    X: =16
+                    Y: =34
+                    Width: =Parent.Width - 32
+                    Height: =40
+                    Text: ="8.0%"
+                    Size: =22
+                    FontWeight: =FontWeight.Bold
+                    Color: =cInk
+        - conPageDashboard As groupContainer.verticalAutoLayoutContainer:
+            X: =0
+            Y: =0
+            Width: =Parent.Width
+            Height: =Parent.Height
+            Visible: =ActivePage = "Dashboard"
+            LayoutGap: =12
+            PaddingTop: =If(IsMobile, 16, 24)
+            PaddingLeft: =If(IsMobile, 16, 24)
+            PaddingRight: =If(IsMobile, 16, 24)
+            PaddingBottom: =16
+            Children:
+            - lblDashboardTitle As label:
+                Text: ="Dashboard"
+                Size: =22
+                FontWeight: =FontWeight.Bold
+                Color: =cInk
+                AutoHeight: =true
+            - lblDashboardSub As label:
+                Text: ="Visible when the tapped label equals Dashboard. Put your own content here."
+                Color: =cMuted
+                AutoHeight: =true
+            - conDashboardCards As groupContainer.horizontalAutoLayoutContainer:
+                LayoutWrap: =true
+                LayoutGap: =12
+                Height: =200
+                Children:
+            - conDashboardCard1 As groupContainer.manualLayoutContainer:
+                LayoutMinWidth: =180
+                LayoutMinHeight: =88
+                FillPortions: =1
+                Height: =88
+                Fill: =cCard
+                BorderColor: =cLine
+                BorderThickness: =1
+                RadiusTopLeft: =12
+                RadiusTopRight: =12
+                RadiusBottomLeft: =12
+                RadiusBottomRight: =12
+                Children:
+                - lblDashboardCard1Name As label:
+                    X: =16
+                    Y: =10
+                    Width: =Parent.Width - 32
+                    Height: =24
+                    Text: ="Metric A"
+                    Size: =11
+                    Color: =cMuted
+                - lblDashboardCard1Value As label:
+                    X: =16
+                    Y: =34
+                    Width: =Parent.Width - 32
+                    Height: =40
+                    Text: ="318"
+                    Size: =22
+                    FontWeight: =FontWeight.Bold
+                    Color: =cInk
+            - conDashboardCard2 As groupContainer.manualLayoutContainer:
+                LayoutMinWidth: =180
+                LayoutMinHeight: =88
+                FillPortions: =1
+                Height: =88
+                Fill: =cCard
+                BorderColor: =cLine
+                BorderThickness: =1
+                RadiusTopLeft: =12
+                RadiusTopRight: =12
+                RadiusBottomLeft: =12
+                RadiusBottomRight: =12
+                Children:
+                - lblDashboardCard2Name As label:
+                    X: =16
+                    Y: =10
+                    Width: =Parent.Width - 32
+                    Height: =24
+                    Text: ="Metric B"
+                    Size: =11
+                    Color: =cMuted
+                - lblDashboardCard2Value As label:
+                    X: =16
+                    Y: =34
+                    Width: =Parent.Width - 32
+                    Height: =40
+                    Text: ="68"
+                    Size: =22
+                    FontWeight: =FontWeight.Bold
+                    Color: =cInk
+            - conDashboardCard3 As groupContainer.manualLayoutContainer:
+                LayoutMinWidth: =180
+                LayoutMinHeight: =88
+                FillPortions: =1
+                Height: =88
+                Fill: =cCard
+                BorderColor: =cLine
+                BorderThickness: =1
+                RadiusTopLeft: =12
+                RadiusTopRight: =12
+                RadiusBottomLeft: =12
+                RadiusBottomRight: =12
+                Children:
+                - lblDashboardCard3Name As label:
+                    X: =16
+                    Y: =10
+                    Width: =Parent.Width - 32
+                    Height: =24
+                    Text: ="Metric C"
+                    Size: =11
+                    Color: =cMuted
+                - lblDashboardCard3Value As label:
+                    X: =16
+                    Y: =34
+                    Width: =Parent.Width - 32
+                    Height: =40
+                    Text: ="12.1%"
+                    Size: =22
+                    FontWeight: =FontWeight.Bold
+                    Color: =cInk
+        - conPageCustomers As groupContainer.verticalAutoLayoutContainer:
+            X: =0
+            Y: =0
+            Width: =Parent.Width
+            Height: =Parent.Height
+            Visible: =ActivePage = "Customers"
+            LayoutGap: =12
+            PaddingTop: =If(IsMobile, 16, 24)
+            PaddingLeft: =If(IsMobile, 16, 24)
+            PaddingRight: =If(IsMobile, 16, 24)
+            PaddingBottom: =16
+            Children:
+            - lblCustomersTitle As label:
+                Text: ="Customers"
+                Size: =22
+                FontWeight: =FontWeight.Bold
+                Color: =cInk
+                AutoHeight: =true
+            - lblCustomersSub As label:
+                Text: ="Visible when the tapped label equals Customers. Put your own content here."
+                Color: =cMuted
+                AutoHeight: =true
+            - conCustomersCards As groupContainer.horizontalAutoLayoutContainer:
+                LayoutWrap: =true
+                LayoutGap: =12
+                Height: =200
+                Children:
+            - conCustomersCard1 As groupContainer.manualLayoutContainer:
+                LayoutMinWidth: =180
+                LayoutMinHeight: =88
+                FillPortions: =1
+                Height: =88
+                Fill: =cCard
+                BorderColor: =cLine
+                BorderThickness: =1
+                RadiusTopLeft: =12
+                RadiusTopRight: =12
+                RadiusBottomLeft: =12
+                RadiusBottomRight: =12
+                Children:
+                - lblCustomersCard1Name As label:
+                    X: =16
+                    Y: =10
+                    Width: =Parent.Width - 32
+                    Height: =24
+                    Text: ="Metric A"
+                    Size: =11
+                    Color: =cMuted
+                - lblCustomersCard1Value As label:
+                    X: =16
+                    Y: =34
+                    Width: =Parent.Width - 32
+                    Height: =40
+                    Text: ="94%"
+                    Size: =22
+                    FontWeight: =FontWeight.Bold
+                    Color: =cInk
+            - conCustomersCard2 As groupContainer.manualLayoutContainer:
+                LayoutMinWidth: =180
+                LayoutMinHeight: =88
+                FillPortions: =1
+                Height: =88
+                Fill: =cCard
+                BorderColor: =cLine
+                BorderThickness: =1
+                RadiusTopLeft: =12
+                RadiusTopRight: =12
+                RadiusBottomLeft: =12
+                RadiusBottomRight: =12
+                Children:
+                - lblCustomersCard2Name As label:
+                    X: =16
+                    Y: =10
+                    Width: =Parent.Width - 32
+                    Height: =24
+                    Text: ="Metric B"
+                    Size: =11
+                    Color: =cMuted
+                - lblCustomersCard2Value As label:
+                    X: =16
+                    Y: =34
+                    Width: =Parent.Width - 32
+                    Height: =40
+                    Text: ="85"
+                    Size: =22
+                    FontWeight: =FontWeight.Bold
+                    Color: =cInk
+            - conCustomersCard3 As groupContainer.manualLayoutContainer:
+                LayoutMinWidth: =180
+                LayoutMinHeight: =88
+                FillPortions: =1
+                Height: =88
+                Fill: =cCard
+                BorderColor: =cLine
+                BorderThickness: =1
+                RadiusTopLeft: =12
+                RadiusTopRight: =12
+                RadiusBottomLeft: =12
+                RadiusBottomRight: =12
+                Children:
+                - lblCustomersCard3Name As label:
+                    X: =16
+                    Y: =10
+                    Width: =Parent.Width - 32
+                    Height: =24
+                    Text: ="Metric C"
+                    Size: =11
+                    Color: =cMuted
+                - lblCustomersCard3Value As label:
+                    X: =16
+                    Y: =34
+                    Width: =Parent.Width - 32
+                    Height: =40
+                    Text: ="16.2%"
+                    Size: =22
+                    FontWeight: =FontWeight.Bold
+                    Color: =cInk
+        - conPageReports As groupContainer.verticalAutoLayoutContainer:
+            X: =0
+            Y: =0
+            Width: =Parent.Width
+            Height: =Parent.Height
+            Visible: =ActivePage = "Reports"
+            LayoutGap: =12
+            PaddingTop: =If(IsMobile, 16, 24)
+            PaddingLeft: =If(IsMobile, 16, 24)
+            PaddingRight: =If(IsMobile, 16, 24)
+            PaddingBottom: =16
+            Children:
+            - lblReportsTitle As label:
+                Text: ="Reports"
+                Size: =22
+                FontWeight: =FontWeight.Bold
+                Color: =cInk
+                AutoHeight: =true
+            - lblReportsSub As label:
+                Text: ="Visible when the tapped label equals Reports. Put your own content here."
+                Color: =cMuted
+                AutoHeight: =true
+            - conReportsCards As groupContainer.horizontalAutoLayoutContainer:
+                LayoutWrap: =true
+                LayoutGap: =12
+                Height: =200
+                Children:
+            - conReportsCard1 As groupContainer.manualLayoutContainer:
+                LayoutMinWidth: =180
+                LayoutMinHeight: =88
+                FillPortions: =1
+                Height: =88
+                Fill: =cCard
+                BorderColor: =cLine
+                BorderThickness: =1
+                RadiusTopLeft: =12
+                RadiusTopRight: =12
+                RadiusBottomLeft: =12
+                RadiusBottomRight: =12
+                Children:
+                - lblReportsCard1Name As label:
+                    X: =16
+                    Y: =10
+                    Width: =Parent.Width - 32
+                    Height: =24
+                    Text: ="Metric A"
+                    Size: =11
+                    Color: =cMuted
+                - lblReportsCard1Value As label:
+                    X: =16
+                    Y: =34
+                    Width: =Parent.Width - 32
+                    Height: =40
+                    Text: ="12"
+                    Size: =22
+                    FontWeight: =FontWeight.Bold
+                    Color: =cInk
+            - conReportsCard2 As groupContainer.manualLayoutContainer:
+                LayoutMinWidth: =180
+                LayoutMinHeight: =88
+                FillPortions: =1
+                Height: =88
+                Fill: =cCard
+                BorderColor: =cLine
+                BorderThickness: =1
+                RadiusTopLeft: =12
+                RadiusTopRight: =12
+                RadiusBottomLeft: =12
+                RadiusBottomRight: =12
+                Children:
+                - lblReportsCard2Name As label:
+                    X: =16
+                    Y: =10
+                    Width: =Parent.Width - 32
+                    Height: =24
+                    Text: ="Metric B"
+                    Size: =11
+                    Color: =cMuted
+                - lblReportsCard2Value As label:
+                    X: =16
+                    Y: =34
+                    Width: =Parent.Width - 32
+                    Height: =40
+                    Text: ="102"
+                    Size: =22
+                    FontWeight: =FontWeight.Bold
+                    Color: =cInk
+            - conReportsCard3 As groupContainer.manualLayoutContainer:
+                LayoutMinWidth: =180
+                LayoutMinHeight: =88
+                FillPortions: =1
+                Height: =88
+                Fill: =cCard
+                BorderColor: =cLine
+                BorderThickness: =1
+                RadiusTopLeft: =12
+                RadiusTopRight: =12
+                RadiusBottomLeft: =12
+                RadiusBottomRight: =12
+                Children:
+                - lblReportsCard3Name As label:
+                    X: =16
+                    Y: =10
+                    Width: =Parent.Width - 32
+                    Height: =24
+                    Text: ="Metric C"
+                    Size: =11
+                    Color: =cMuted
+                - lblReportsCard3Value As label:
+                    X: =16
+                    Y: =34
+                    Width: =Parent.Width - 32
+                    Height: =40
+                    Text: ="20.3%"
+                    Size: =22
+                    FontWeight: =FontWeight.Bold
+                    Color: =cInk
+        - conPageSettings As groupContainer.verticalAutoLayoutContainer:
+            X: =0
+            Y: =0
+            Width: =Parent.Width
+            Height: =Parent.Height
+            Visible: =ActivePage = "Settings"
+            LayoutGap: =12
+            PaddingTop: =If(IsMobile, 16, 24)
+            PaddingLeft: =If(IsMobile, 16, 24)
+            PaddingRight: =If(IsMobile, 16, 24)
+            PaddingBottom: =16
+            Children:
+            - lblSettingsTitle As label:
+                Text: ="Settings"
+                Size: =22
+                FontWeight: =FontWeight.Bold
+                Color: =cInk
+                AutoHeight: =true
+            - lblSettingsSub As label:
+                Text: ="Visible when the tapped label equals Settings. Put your own content here."
+                Color: =cMuted
+                AutoHeight: =true
+            - conSettingsCards As groupContainer.horizontalAutoLayoutContainer:
+                LayoutWrap: =true
+                LayoutGap: =12
+                Height: =200
+                Children:
+            - conSettingsCard1 As groupContainer.manualLayoutContainer:
+                LayoutMinWidth: =180
+                LayoutMinHeight: =88
+                FillPortions: =1
+                Height: =88
+                Fill: =cCard
+                BorderColor: =cLine
+                BorderThickness: =1
+                RadiusTopLeft: =12
+                RadiusTopRight: =12
+                RadiusBottomLeft: =12
+                RadiusBottomRight: =12
+                Children:
+                - lblSettingsCard1Name As label:
+                    X: =16
+                    Y: =10
+                    Width: =Parent.Width - 32
+                    Height: =24
+                    Text: ="Metric A"
+                    Size: =11
+                    Color: =cMuted
+                - lblSettingsCard1Value As label:
+                    X: =16
+                    Y: =34
+                    Width: =Parent.Width - 32
+                    Height: =40
+                    Text: ="57"
+                    Size: =22
+                    FontWeight: =FontWeight.Bold
+                    Color: =cInk
+            - conSettingsCard2 As groupContainer.manualLayoutContainer:
+                LayoutMinWidth: =180
+                LayoutMinHeight: =88
+                FillPortions: =1
+                Height: =88
+                Fill: =cCard
+                BorderColor: =cLine
+                BorderThickness: =1
+                RadiusTopLeft: =12
+                RadiusTopRight: =12
+                RadiusBottomLeft: =12
+                RadiusBottomRight: =12
+                Children:
+                - lblSettingsCard2Name As label:
+                    X: =16
+                    Y: =10
+                    Width: =Parent.Width - 32
+                    Height: =24
+                    Text: ="Metric B"
+                    Size: =11
+                    Color: =cMuted
+                - lblSettingsCard2Value As label:
+                    X: =16
+                    Y: =34
+                    Width: =Parent.Width - 32
+                    Height: =40
+                    Text: ="119"
+                    Size: =22
+                    FontWeight: =FontWeight.Bold
+                    Color: =cInk
+            - conSettingsCard3 As groupContainer.manualLayoutContainer:
+                LayoutMinWidth: =180
+                LayoutMinHeight: =88
+                FillPortions: =1
+                Height: =88
+                Fill: =cCard
+                BorderColor: =cLine
+                BorderThickness: =1
+                RadiusTopLeft: =12
+                RadiusTopRight: =12
+                RadiusBottomLeft: =12
+                RadiusBottomRight: =12
+                Children:
+                - lblSettingsCard3Name As label:
+                    X: =16
+                    Y: =10
+                    Width: =Parent.Width - 32
+                    Height: =24
+                    Text: ="Metric C"
+                    Size: =11
+                    Color: =cMuted
+                - lblSettingsCard3Value As label:
+                    X: =16
+                    Y: =34
+                    Width: =Parent.Width - 32
+                    Height: =40
+                    Text: ="24.4%"
+                    Size: =22
+                    FontWeight: =FontWeight.Bold
+                    Color: =cInk
+
+    # ------------------------------ BOTTOM TAB BAR (below 768 px) ------------------------------
+    - galTabs As gallery.galleryHorizontal:
+        Items: =colNav
+        X: =0
+        Y: =Parent.Height - 64
+        Width: =Parent.Width
+        Height: =64
+        Visible: =IsMobile
+        TemplateSize: =Parent.Width / CountRows(colNav)
+        TemplatePadding: =0
+        ShowScrollbar: =false
+        Fill: =cSide
+        OnSelect: |-
+          =Set(varTappedIndex, ThisItem.Index);
+          Set(varTappedLabel, ThisItem.Label);
+          If(!IsBlank(ThisItem.Screen), Navigate(ThisItem.Screen, ScreenTransition.None))
+        Children:
+        - icoTab As icon.Home:
+            Icon: =ThisItem.Icon
+            X: =(Parent.TemplateWidth - 22) / 2
+            Y: =10
+            Width: =22
+            Height: =22
+            Color: =If(ThisItem.Label = ActivePage, cAccent, cMuted)
+            AccessibleLabel: =ThisItem.Label
+        - lblTab As label:
+            X: =0
+            Y: =34
+            Width: =Parent.TemplateWidth
+            Height: =24
+            Text: =ThisItem.Label
+            Size: =10
+            Align: =Align.Center
+            Color: =If(ThisItem.Label = ActivePage, cAccent, cMuted)
+            FontWeight: =If(ThisItem.Label = ActivePage, FontWeight.Bold, FontWeight.Normal)

@@ -1,0 +1,47 @@
+=====================================================================
+STEP 1 - App object, property "Formulas"
+(Studio: select App in the tree -> property dropdown "Formulas")
+Paste exactly as is. Named formulas recalculate automatically.
+=====================================================================
+
+IsMobile = varMobileBar And App.Width < 768;
+ActivePage = If(varTappedLabel = "", First(colNav).Label, varTappedLabel);
+SideWidth = If(varIsFolded, 64, 220);
+
+cAccent = varAccent;
+cSide = If(varIsDark, RGBA(23, 26, 33, 1), RGBA(255, 255, 255, 1));
+cContent = If(varIsDark, RGBA(15, 18, 23, 1), RGBA(247, 248, 250, 1));
+cCard = If(varIsDark, RGBA(23, 26, 33, 1), RGBA(255, 255, 255, 1));
+cInk = If(varIsDark, RGBA(236, 238, 242, 1), RGBA(27, 31, 39, 1));
+cMuted = If(varIsDark, RGBA(152, 162, 179, 1), RGBA(102, 112, 133, 1));
+cLine = If(varIsDark, RGBA(42, 47, 58, 1), RGBA(228, 231, 236, 1));
+
+
+=====================================================================
+STEP 2 - App object, property "OnStart"
+=====================================================================
+
+// The four variables the shell exposes
+Set(varTappedIndex, 0);          // Tapped item number
+Set(varTappedLabel, "");         // Tapped item label (blank until first tap)
+Set(varIsDark, false);           // Dark theme flag
+Set(varIsFolded, false);         // Sidebar folded flag. Set to true to start folded.
+
+// Settings (the "Customize" options)
+Set(varBrand, "Acme");                       // brand name + logo letter
+Set(varAccent, RGBA(79, 70, 229, 1));        // accent color
+Set(varMobileBar, true);                     // false = keep the sidebar on narrow screens
+
+// Navigation items. Add / remove / rename / re-icon rows here.
+// Screen: leave Blank() for "same screen", or put a screen name, e.g. Screen2
+ClearCollect(
+    colNav,
+    {Index: 1, Label: "Home",      Icon: Icon.Home,       Screen: Blank()},
+    {Index: 2, Label: "Dashboard", Icon: Icon.Waffle,     Screen: Blank()},
+    {Index: 3, Label: "Customers", Icon: Icon.People,     Screen: Blank()},
+    {Index: 4, Label: "Reports",   Icon: Icon.DetailList, Screen: Blank()},
+    {Index: 5, Label: "Settings",  Icon: Icon.Settings,   Screen: Blank()}
+);
+
+// If your app already has OnStart code, merge these lines into it.
+// After pasting, run OnStart once: App -> "..." -> Run OnStart.
