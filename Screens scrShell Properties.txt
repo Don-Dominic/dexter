@@ -1,0 +1,864 @@
+Screens:
+  scrShell:
+    Properties:
+      Fill: =If(varDark, RGBA(14, 18, 23, 1), RGBA(243, 244, 247, 1))
+      OnVisible: |-
+        =Set(varCollapsed, Coalesce(varCollapsed, false));
+        Set(varDark, Coalesce(varDark, false));
+        Set(varScreen, Coalesce(varScreen, "Home"))
+    Children:
+      - conShell:
+          Control: GroupContainer
+          Variant: AutoLayout
+          Properties:
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutAlignItems: =LayoutAlignItems.Stretch
+            LayoutGap: =0
+            Width: =Parent.Width
+            Height: =Parent.Height
+            PaddingTop: =0
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            Fill: =Color.Transparent
+          Children:
+            - conBody:
+                Control: GroupContainer
+                Variant: AutoLayout
+                Properties:
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  LayoutAlignItems: =LayoutAlignItems.Stretch
+                  LayoutGap: =0
+                  FillPortions: =1
+                  LayoutMinHeight: =0
+                  Fill: =Color.Transparent
+                Children:
+                  - conSidebar:
+                      Control: GroupContainer
+                      Variant: AutoLayout
+                      Properties:
+                        Visible: =App.Width >= 640
+                        LayoutDirection: =LayoutDirection.Vertical
+                        LayoutAlignItems: =LayoutAlignItems.Stretch
+                        LayoutGap: =0
+                        Width: =If(varCollapsed, 64, 240)
+                        FillPortions: =0
+                        LayoutMinWidth: =If(varCollapsed, 64, 240)
+                        LayoutMaxWidth: =If(varCollapsed, 64, 240)
+                        Fill: =If(varDark, RGBA(20, 26, 33, 1), RGBA(252, 252, 253, 1))
+                        BorderThickness: =1
+                        BorderColor: =If(varDark, RGBA(44, 54, 68, 1), RGBA(227, 230, 238, 1))
+                      Children:
+                        - conBrand:
+                            Control: GroupContainer
+                            Variant: AutoLayout
+                            Properties:
+                              LayoutDirection: =LayoutDirection.Horizontal
+                              LayoutAlignItems: =LayoutAlignItems.Center
+                              LayoutJustifyContent: =LayoutJustifyContent.SpaceBetween
+                              Height: =64
+                              FillPortions: =0
+                              PaddingLeft: =12
+                              PaddingRight: =8
+                              Fill: =Color.Transparent
+                              BorderThickness: =1
+                              BorderColor: =If(varDark, RGBA(44, 54, 68, 1), RGBA(227, 230, 238, 1))
+                            Children:
+                              - conBrandLeft:
+                                  Control: GroupContainer
+                                  Variant: AutoLayout
+                                  Properties:
+                                    LayoutDirection: =LayoutDirection.Horizontal
+                                    LayoutAlignItems: =LayoutAlignItems.Center
+                                    LayoutGap: =10
+                                    FillPortions: =1
+                                    Height: =48
+                                    Fill: =Color.Transparent
+                                  Children:
+                                    - btnMark:
+                                        Control: Classic/Button
+                                        Properties:
+                                          Text: ="N"
+                                          Width: =36
+                                          Height: =36
+                                          FillPortions: =0
+                                          Size: =14
+                                          FontWeight: =FontWeight.Bold
+                                          Fill: =If(varDark, RGBA(61, 190, 163, 1), RGBA(15, 110, 98, 1))
+                                          Color: =If(varDark, RGBA(6, 36, 30, 1), RGBA(244, 255, 252, 1))
+                                          HoverFill: =If(varDark, RGBA(61, 190, 163, 1), RGBA(15, 110, 98, 1))
+                                          PressedFill: =If(varDark, RGBA(61, 190, 163, 1), RGBA(15, 110, 98, 1))
+                                          BorderThickness: =0
+                                          RadiusTopLeft: =8
+                                          RadiusTopRight: =8
+                                          RadiusBottomLeft: =8
+                                          RadiusBottomRight: =8
+                                    - conWord:
+                                        Control: GroupContainer
+                                        Variant: AutoLayout
+                                        Properties:
+                                          Visible: =!varCollapsed
+                                          LayoutDirection: =LayoutDirection.Vertical
+                                          LayoutGap: =0
+                                          FillPortions: =1
+                                          Height: =40
+                                          Fill: =Color.Transparent
+                                        Children:
+                                          - lblApp:
+                                              Control: Classic/Label
+                                              Properties:
+                                                Text: ="Northline"
+                                                Size: =14
+                                                FontWeight: =FontWeight.Semibold
+                                                Color: =If(varDark, RGBA(231, 237, 245, 1), RGBA(28, 36, 48, 1))
+                                                Fill: =Color.Transparent
+                                                Height: =20
+                                                FillPortions: =0
+                                          - lblProduct:
+                                              Control: Classic/Label
+                                              Properties:
+                                                Text: ="Desk"
+                                                Size: =11
+                                                Color: =If(varDark, RGBA(154, 166, 184, 1), RGBA(92, 103, 122, 1))
+                                                Fill: =Color.Transparent
+                                                Height: =16
+                                                FillPortions: =0
+                              - icoChevron:
+                                  Control: Classic/Icon
+                                  Properties:
+                                    Icon: =If(varCollapsed, Icon.ChevronRight, Icon.ChevronLeft)
+                                    OnSelect: |-
+                                      =Set(varCollapsed, !varCollapsed)
+                                    Width: =32
+                                    Height: =32
+                                    FillPortions: =0
+                                    Color: =If(varDark, RGBA(154, 166, 184, 1), RGBA(92, 103, 122, 1))
+                                    AccessibleLabel: =If(varCollapsed, "Expand sidebar", "Collapse sidebar")
+                        - conNav:
+                            Control: GroupContainer
+                            Variant: AutoLayout
+                            Properties:
+                              LayoutDirection: =LayoutDirection.Vertical
+                              LayoutAlignItems: =LayoutAlignItems.Stretch
+                              LayoutGap: =4
+                              FillPortions: =1
+                              LayoutMinHeight: =0
+                              LayoutOverflowY: =LayoutOverflow.Scroll
+                              PaddingTop: =8
+                              PaddingBottom: =8
+                              PaddingLeft: =8
+                              PaddingRight: =8
+                              Fill: =Color.Transparent
+                            Children:
+                              - lblSecMain:
+                                  Control: Classic/Label
+                                  Properties:
+                                    Text: ="Main"
+                                    Visible: =!varCollapsed
+                                    Size: =11
+                                    FontWeight: =FontWeight.Semibold
+                                    Color: =If(varDark, RGBA(154, 166, 184, 1), RGBA(92, 103, 122, 1))
+                                    Fill: =Color.Transparent
+                                    Height: =28
+                                    AlignInContainer: =AlignInContainer.Stretch
+                                    FillPortions: =0
+                                    PaddingLeft: =12
+                                    PaddingTop: =8
+                              - conHome:
+                                  Control: GroupContainer
+                                  Variant: AutoLayout
+                                  Properties:
+                                    LayoutDirection: =LayoutDirection.Horizontal
+                                    LayoutAlignItems: =LayoutAlignItems.Center
+                                    LayoutGap: =10
+                                    Height: =44
+                                    FillPortions: =0
+                                    AlignInContainer: =AlignInContainer.Stretch
+                                    LayoutMinHeight: =44
+                                    PaddingLeft: =If(varCollapsed, 12, 10)
+                                    PaddingRight: =8
+                                    Fill: =If(varScreen = "Home", If(varDark, RGBA(22, 53, 47, 1), RGBA(229, 244, 241, 1)), Color.Transparent)
+                                    RadiusTopLeft: =8
+                              RadiusTopRight: =8
+                              RadiusBottomLeft: =8
+                              RadiusBottomRight: =8
+                                    OnSelect: |-
+                                      =Set(varScreen, "Home")
+                                  Children:
+                                    - icoHome:
+                                        Control: Classic/Icon
+                                        Properties:
+                                          Icon: =Icon.Home
+                                          Width: =20
+                                          Height: =20
+                                          FillPortions: =0
+                                          Color: =If(varScreen = "Home", If(varDark, RGBA(61, 190, 163, 1), RGBA(15, 110, 98, 1)), If(varDark, RGBA(231, 237, 245, 1), RGBA(28, 36, 48, 1)))
+                                    - lblHome:
+                                        Control: Classic/Label
+                                        Properties:
+                                          Text: ="Home"
+                                          Visible: =!varCollapsed
+                                          Size: =13
+                                          FontWeight: =FontWeight.Semibold
+                                          Color: =If(varScreen = "Home", If(varDark, RGBA(61, 190, 163, 1), RGBA(15, 110, 98, 1)), If(varDark, RGBA(231, 237, 245, 1), RGBA(28, 36, 48, 1)))
+                                          Fill: =Color.Transparent
+                                          Height: =32
+                                          FillPortions: =1
+                                          AlignInContainer: =AlignInContainer.Center
+                              - conRequests:
+                                  Control: GroupContainer
+                                  Variant: AutoLayout
+                                  Properties:
+                                    LayoutDirection: =LayoutDirection.Horizontal
+                                    LayoutAlignItems: =LayoutAlignItems.Center
+                                    LayoutGap: =10
+                                    Height: =44
+                                    FillPortions: =0
+                                    AlignInContainer: =AlignInContainer.Stretch
+                                    LayoutMinHeight: =44
+                                    PaddingLeft: =If(varCollapsed, 12, 10)
+                                    PaddingRight: =8
+                                    Fill: =If(varScreen = "Requests", If(varDark, RGBA(22, 53, 47, 1), RGBA(229, 244, 241, 1)), Color.Transparent)
+                                    RadiusTopLeft: =8
+                              RadiusTopRight: =8
+                              RadiusBottomLeft: =8
+                              RadiusBottomRight: =8
+                                    OnSelect: |-
+                                      =Set(varScreen, "Requests")
+                                  Children:
+                                    - icoRequests:
+                                        Control: Classic/Icon
+                                        Properties:
+                                          Icon: =Icon.Document
+                                          Width: =20
+                                          Height: =20
+                                          FillPortions: =0
+                                          Color: =If(varScreen = "Requests", If(varDark, RGBA(61, 190, 163, 1), RGBA(15, 110, 98, 1)), If(varDark, RGBA(231, 237, 245, 1), RGBA(28, 36, 48, 1)))
+                                    - lblRequests:
+                                        Control: Classic/Label
+                                        Properties:
+                                          Text: ="Requests"
+                                          Visible: =!varCollapsed
+                                          Size: =13
+                                          FontWeight: =FontWeight.Semibold
+                                          Color: =If(varScreen = "Requests", If(varDark, RGBA(61, 190, 163, 1), RGBA(15, 110, 98, 1)), If(varDark, RGBA(231, 237, 245, 1), RGBA(28, 36, 48, 1)))
+                                          Fill: =Color.Transparent
+                                          Height: =32
+                                          FillPortions: =1
+                                          AlignInContainer: =AlignInContainer.Center
+                              - conApprovals:
+                                  Control: GroupContainer
+                                  Variant: AutoLayout
+                                  Properties:
+                                    LayoutDirection: =LayoutDirection.Horizontal
+                                    LayoutAlignItems: =LayoutAlignItems.Center
+                                    LayoutGap: =10
+                                    Height: =44
+                                    FillPortions: =0
+                                    AlignInContainer: =AlignInContainer.Stretch
+                                    LayoutMinHeight: =44
+                                    PaddingLeft: =If(varCollapsed, 12, 10)
+                                    PaddingRight: =8
+                                    Fill: =If(varScreen = "Approvals", If(varDark, RGBA(22, 53, 47, 1), RGBA(229, 244, 241, 1)), Color.Transparent)
+                                    RadiusTopLeft: =8
+                              RadiusTopRight: =8
+                              RadiusBottomLeft: =8
+                              RadiusBottomRight: =8
+                                    OnSelect: |-
+                                      =Set(varScreen, "Approvals")
+                                  Children:
+                                    - icoApprovals:
+                                        Control: Classic/Icon
+                                        Properties:
+                                          Icon: =Icon.Check
+                                          Width: =20
+                                          Height: =20
+                                          FillPortions: =0
+                                          Color: =If(varScreen = "Approvals", If(varDark, RGBA(61, 190, 163, 1), RGBA(15, 110, 98, 1)), If(varDark, RGBA(231, 237, 245, 1), RGBA(28, 36, 48, 1)))
+                                    - lblApprovals:
+                                        Control: Classic/Label
+                                        Properties:
+                                          Text: ="Approvals"
+                                          Visible: =!varCollapsed
+                                          Size: =13
+                                          FontWeight: =FontWeight.Semibold
+                                          Color: =If(varScreen = "Approvals", If(varDark, RGBA(61, 190, 163, 1), RGBA(15, 110, 98, 1)), If(varDark, RGBA(231, 237, 245, 1), RGBA(28, 36, 48, 1)))
+                                          Fill: =Color.Transparent
+                                          Height: =32
+                                          FillPortions: =1
+                                          AlignInContainer: =AlignInContainer.Center
+                              - lblSecManage:
+                                  Control: Classic/Label
+                                  Properties:
+                                    Text: ="Manage"
+                                    Visible: =!varCollapsed
+                                    Size: =11
+                                    FontWeight: =FontWeight.Semibold
+                                    Color: =If(varDark, RGBA(154, 166, 184, 1), RGBA(92, 103, 122, 1))
+                                    Fill: =Color.Transparent
+                                    Height: =28
+                                    AlignInContainer: =AlignInContainer.Stretch
+                                    FillPortions: =0
+                                    PaddingLeft: =12
+                                    PaddingTop: =8
+                              - conPeople:
+                                  Control: GroupContainer
+                                  Variant: AutoLayout
+                                  Properties:
+                                    LayoutDirection: =LayoutDirection.Horizontal
+                                    LayoutAlignItems: =LayoutAlignItems.Center
+                                    LayoutGap: =10
+                                    Height: =44
+                                    FillPortions: =0
+                                    AlignInContainer: =AlignInContainer.Stretch
+                                    LayoutMinHeight: =44
+                                    PaddingLeft: =If(varCollapsed, 12, 10)
+                                    PaddingRight: =8
+                                    Fill: =If(varScreen = "People", If(varDark, RGBA(22, 53, 47, 1), RGBA(229, 244, 241, 1)), Color.Transparent)
+                                    RadiusTopLeft: =8
+                              RadiusTopRight: =8
+                              RadiusBottomLeft: =8
+                              RadiusBottomRight: =8
+                                    OnSelect: |-
+                                      =Set(varScreen, "People")
+                                  Children:
+                                    - icoPeople:
+                                        Control: Classic/Icon
+                                        Properties:
+                                          Icon: =Icon.People
+                                          Width: =20
+                                          Height: =20
+                                          FillPortions: =0
+                                          Color: =If(varScreen = "People", If(varDark, RGBA(61, 190, 163, 1), RGBA(15, 110, 98, 1)), If(varDark, RGBA(231, 237, 245, 1), RGBA(28, 36, 48, 1)))
+                                    - lblPeople:
+                                        Control: Classic/Label
+                                        Properties:
+                                          Text: ="People"
+                                          Visible: =!varCollapsed
+                                          Size: =13
+                                          FontWeight: =FontWeight.Semibold
+                                          Color: =If(varScreen = "People", If(varDark, RGBA(61, 190, 163, 1), RGBA(15, 110, 98, 1)), If(varDark, RGBA(231, 237, 245, 1), RGBA(28, 36, 48, 1)))
+                                          Fill: =Color.Transparent
+                                          Height: =32
+                                          FillPortions: =1
+                                          AlignInContainer: =AlignInContainer.Center
+                              - conReports:
+                                  Control: GroupContainer
+                                  Variant: AutoLayout
+                                  Properties:
+                                    LayoutDirection: =LayoutDirection.Horizontal
+                                    LayoutAlignItems: =LayoutAlignItems.Center
+                                    LayoutGap: =10
+                                    Height: =44
+                                    FillPortions: =0
+                                    AlignInContainer: =AlignInContainer.Stretch
+                                    LayoutMinHeight: =44
+                                    PaddingLeft: =If(varCollapsed, 12, 10)
+                                    PaddingRight: =8
+                                    Fill: =If(varScreen = "Reports", If(varDark, RGBA(22, 53, 47, 1), RGBA(229, 244, 241, 1)), Color.Transparent)
+                                    RadiusTopLeft: =8
+                              RadiusTopRight: =8
+                              RadiusBottomLeft: =8
+                              RadiusBottomRight: =8
+                                    OnSelect: |-
+                                      =Set(varScreen, "Reports")
+                                  Children:
+                                    - icoReports:
+                                        Control: Classic/Icon
+                                        Properties:
+                                          Icon: =Icon.Trending
+                                          Width: =20
+                                          Height: =20
+                                          FillPortions: =0
+                                          Color: =If(varScreen = "Reports", If(varDark, RGBA(61, 190, 163, 1), RGBA(15, 110, 98, 1)), If(varDark, RGBA(231, 237, 245, 1), RGBA(28, 36, 48, 1)))
+                                    - lblReports:
+                                        Control: Classic/Label
+                                        Properties:
+                                          Text: ="Reports"
+                                          Visible: =!varCollapsed
+                                          Size: =13
+                                          FontWeight: =FontWeight.Semibold
+                                          Color: =If(varScreen = "Reports", If(varDark, RGBA(61, 190, 163, 1), RGBA(15, 110, 98, 1)), If(varDark, RGBA(231, 237, 245, 1), RGBA(28, 36, 48, 1)))
+                                          Fill: =Color.Transparent
+                                          Height: =32
+                                          FillPortions: =1
+                                          AlignInContainer: =AlignInContainer.Center
+                              - conSettings:
+                                  Control: GroupContainer
+                                  Variant: AutoLayout
+                                  Properties:
+                                    LayoutDirection: =LayoutDirection.Horizontal
+                                    LayoutAlignItems: =LayoutAlignItems.Center
+                                    LayoutGap: =10
+                                    Height: =44
+                                    FillPortions: =0
+                                    AlignInContainer: =AlignInContainer.Stretch
+                                    LayoutMinHeight: =44
+                                    PaddingLeft: =If(varCollapsed, 12, 10)
+                                    PaddingRight: =8
+                                    Fill: =If(varScreen = "Settings", If(varDark, RGBA(22, 53, 47, 1), RGBA(229, 244, 241, 1)), Color.Transparent)
+                                    RadiusTopLeft: =8
+                              RadiusTopRight: =8
+                              RadiusBottomLeft: =8
+                              RadiusBottomRight: =8
+                                    OnSelect: |-
+                                      =Set(varScreen, "Settings")
+                                  Children:
+                                    - icoSettings:
+                                        Control: Classic/Icon
+                                        Properties:
+                                          Icon: =Icon.Settings
+                                          Width: =20
+                                          Height: =20
+                                          FillPortions: =0
+                                          Color: =If(varScreen = "Settings", If(varDark, RGBA(61, 190, 163, 1), RGBA(15, 110, 98, 1)), If(varDark, RGBA(231, 237, 245, 1), RGBA(28, 36, 48, 1)))
+                                    - lblSettings:
+                                        Control: Classic/Label
+                                        Properties:
+                                          Text: ="Settings"
+                                          Visible: =!varCollapsed
+                                          Size: =13
+                                          FontWeight: =FontWeight.Semibold
+                                          Color: =If(varScreen = "Settings", If(varDark, RGBA(61, 190, 163, 1), RGBA(15, 110, 98, 1)), If(varDark, RGBA(231, 237, 245, 1), RGBA(28, 36, 48, 1)))
+                                          Fill: =Color.Transparent
+                                          Height: =32
+                                          FillPortions: =1
+                                          AlignInContainer: =AlignInContainer.Center
+                        - conFoot:
+                            Control: GroupContainer
+                            Variant: AutoLayout
+                            Properties:
+                              LayoutDirection: =LayoutDirection.Vertical
+                              LayoutGap: =8
+                              FillPortions: =0
+                              AlignInContainer: =AlignInContainer.Stretch
+                              PaddingTop: =8
+                              PaddingBottom: =8
+                              PaddingLeft: =8
+                              PaddingRight: =8
+                              Fill: =Color.Transparent
+                              BorderThickness: =1
+                              BorderColor: =If(varDark, RGBA(44, 54, 68, 1), RGBA(227, 230, 238, 1))
+                            Children:
+                              - conTheme:
+                                  Control: GroupContainer
+                                  Variant: AutoLayout
+                                  Properties:
+                                    LayoutDirection: =LayoutDirection.Horizontal
+                                    LayoutGap: =4
+                                    Height: =40
+                                    FillPortions: =0
+                                    Fill: =If(varDark, RGBA(36, 48, 60, 1), RGBA(244, 246, 248, 1))
+                                    RadiusTopLeft: =8
+                                    RadiusTopRight: =8
+                                    RadiusBottomLeft: =8
+                                    RadiusBottomRight: =8
+                                    PaddingLeft: =4
+                                    PaddingRight: =4
+                                    PaddingTop: =4
+                                    PaddingBottom: =4
+                                  Children:
+                                    - btnLight:
+                                        Control: Classic/Button
+                                        Properties:
+                                          Text: =If(varCollapsed, "L", "Light")
+                                          OnSelect: =Set(varDark, false)
+                                          Size: =12
+                                          Height: =32
+                                          FillPortions: =1
+                                          Fill: =If(varDark, Color.Transparent, If(varDark, RGBA(20, 26, 33, 1), RGBA(252, 252, 253, 1)))
+                                          Color: =If(varDark, RGBA(231, 237, 245, 1), RGBA(28, 36, 48, 1))
+                                          HoverFill: =If(varDark, RGBA(20, 26, 33, 1), RGBA(252, 252, 253, 1))
+                                          PressedFill: =If(varDark, RGBA(20, 26, 33, 1), RGBA(252, 252, 253, 1))
+                                          BorderThickness: =0
+                                          RadiusTopLeft: =6
+                                          RadiusTopRight: =6
+                                          RadiusBottomLeft: =6
+                                          RadiusBottomRight: =6
+                                    - btnDark:
+                                        Control: Classic/Button
+                                        Properties:
+                                          Text: =If(varCollapsed, "D", "Dark")
+                                          OnSelect: =Set(varDark, true)
+                                          Size: =12
+                                          Height: =32
+                                          FillPortions: =1
+                                          Fill: =If(varDark, If(varDark, RGBA(20, 26, 33, 1), RGBA(252, 252, 253, 1)), Color.Transparent)
+                                          Color: =If(varDark, RGBA(231, 237, 245, 1), RGBA(28, 36, 48, 1))
+                                          HoverFill: =If(varDark, RGBA(20, 26, 33, 1), RGBA(252, 252, 253, 1))
+                                          PressedFill: =If(varDark, RGBA(20, 26, 33, 1), RGBA(252, 252, 253, 1))
+                                          BorderThickness: =0
+                                          RadiusTopLeft: =6
+                                          RadiusTopRight: =6
+                                          RadiusBottomLeft: =6
+                                          RadiusBottomRight: =6
+                              - conUser:
+                                  Control: GroupContainer
+                                  Variant: AutoLayout
+                                  Properties:
+                                    LayoutDirection: =LayoutDirection.Horizontal
+                                    LayoutAlignItems: =LayoutAlignItems.Center
+                                    LayoutGap: =10
+                                    Height: =48
+                                    FillPortions: =0
+                                    Fill: =Color.Transparent
+                                    OnSelect: =Set(varScreen, "Settings")
+                                  Children:
+                                    - lblInitials:
+                                        Control: Classic/Label
+                                        Properties:
+                                          Text: ="AC"
+                                          Align: =Align.Center
+                                          Width: =36
+                                          Height: =36
+                                          FillPortions: =0
+                                          Fill: =If(varDark, RGBA(22, 53, 47, 1), RGBA(229, 244, 241, 1))
+                                          Color: =If(varDark, RGBA(61, 190, 163, 1), RGBA(15, 110, 98, 1))
+                                          Size: =12
+                                          FontWeight: =FontWeight.Bold
+                                          RadiusTopLeft: =18
+                                          RadiusTopRight: =18
+                                          RadiusBottomLeft: =18
+                                          RadiusBottomRight: =18
+                                    - conUserText:
+                                        Control: GroupContainer
+                                        Variant: AutoLayout
+                                        Properties:
+                                          Visible: =!varCollapsed
+                                          LayoutDirection: =LayoutDirection.Vertical
+                                          FillPortions: =1
+                                          Height: =36
+                                          Fill: =Color.Transparent
+                                        Children:
+                                          - lblUser:
+                                              Control: Classic/Label
+                                              Properties:
+                                                Text: ="Avery Chen"
+                                                Size: =13
+                                                FontWeight: =FontWeight.Semibold
+                                                Color: =If(varDark, RGBA(231, 237, 245, 1), RGBA(28, 36, 48, 1))
+                                                Fill: =Color.Transparent
+                                                Height: =18
+                                                FillPortions: =0
+                                          - lblRole:
+                                              Control: Classic/Label
+                                              Properties:
+                                                Text: ="Operations lead"
+                                                Size: =11
+                                                Color: =If(varDark, RGBA(154, 166, 184, 1), RGBA(92, 103, 122, 1))
+                                                Fill: =Color.Transparent
+                                                Height: =16
+                                                FillPortions: =0
+                  - conMain:
+                      Control: GroupContainer
+                      Variant: AutoLayout
+                      Properties:
+                        LayoutDirection: =LayoutDirection.Vertical
+                        LayoutAlignItems: =LayoutAlignItems.Stretch
+                        LayoutGap: =12
+                        FillPortions: =1
+                        LayoutMinWidth: =0
+                        LayoutOverflowY: =LayoutOverflow.Scroll
+                        PaddingTop: =20
+                        PaddingBottom: =20
+                        PaddingLeft: =20
+                        PaddingRight: =20
+                        Fill: =If(varDark, RGBA(14, 18, 23, 1), RGBA(243, 244, 247, 1))
+                      Children:
+                        - lblScreen:
+                            Control: Classic/Label
+                            Properties:
+                              Text: =varScreen
+                              Size: =24
+                              FontWeight: =FontWeight.Semibold
+                              Color: =If(varDark, RGBA(231, 237, 245, 1), RGBA(28, 36, 48, 1))
+                              Fill: =Color.Transparent
+                              Height: =36
+                              FillPortions: =0
+                        - conPageHome:
+                            Control: GroupContainer
+                            Variant: AutoLayout
+                            Properties:
+                              Visible: =varScreen = "Home"
+                              LayoutDirection: =LayoutDirection.Vertical
+                              LayoutAlignItems: =LayoutAlignItems.Stretch
+                              LayoutGap: =8
+                              FillPortions: =0
+                              AlignInContainer: =AlignInContainer.Stretch
+                              Fill: =Color.Transparent
+                              PaddingTop: =4
+                            Children:
+                              - lblKickerHome:
+                                  Control: Classic/Label
+                                  Properties:
+                                    Text: ="What is waiting on the desk today."
+                                    Size: =12
+                                    FontWeight: =FontWeight.Semibold
+                                    Color: =If(varDark, RGBA(61, 190, 163, 1), RGBA(15, 110, 98, 1))
+                                    Fill: =Color.Transparent
+                                    Height: =20
+                                    FillPortions: =0
+                              - lblBodyHome:
+                                  Control: Classic/Label
+                                  Properties:
+                                    Text: ="Open requests, decisions, and the people who own them."
+                                    Size: =14
+                                    Color: =If(varDark, RGBA(154, 166, 184, 1), RGBA(92, 103, 122, 1))
+                                    Fill: =Color.Transparent
+                                    Height: =48
+                                    AutoHeight: =true
+                                    FillPortions: =0
+                        - conPageRequests:
+                            Control: GroupContainer
+                            Variant: AutoLayout
+                            Properties:
+                              Visible: =varScreen = "Requests"
+                              LayoutDirection: =LayoutDirection.Vertical
+                              LayoutAlignItems: =LayoutAlignItems.Stretch
+                              LayoutGap: =8
+                              FillPortions: =0
+                              AlignInContainer: =AlignInContainer.Stretch
+                              Fill: =Color.Transparent
+                              PaddingTop: =4
+                            Children:
+                              - lblKickerRequests:
+                                  Control: Classic/Label
+                                  Properties:
+                                    Text: ="The queue."
+                                    Size: =12
+                                    FontWeight: =FontWeight.Semibold
+                                    Color: =If(varDark, RGBA(61, 190, 163, 1), RGBA(15, 110, 98, 1))
+                                    Fill: =Color.Transparent
+                                    Height: =20
+                                    FillPortions: =0
+                              - lblBodyRequests:
+                                  Control: Classic/Label
+                                  Properties:
+                                    Text: ="Filter and open a row. Replace this block with your gallery."
+                                    Size: =14
+                                    Color: =If(varDark, RGBA(154, 166, 184, 1), RGBA(92, 103, 122, 1))
+                                    Fill: =Color.Transparent
+                                    Height: =48
+                                    AutoHeight: =true
+                                    FillPortions: =0
+                        - conPageApprovals:
+                            Control: GroupContainer
+                            Variant: AutoLayout
+                            Properties:
+                              Visible: =varScreen = "Approvals"
+                              LayoutDirection: =LayoutDirection.Vertical
+                              LayoutAlignItems: =LayoutAlignItems.Stretch
+                              LayoutGap: =8
+                              FillPortions: =0
+                              AlignInContainer: =AlignInContainer.Stretch
+                              Fill: =Color.Transparent
+                              PaddingTop: =4
+                            Children:
+                              - lblKickerApprovals:
+                                  Control: Classic/Label
+                                  Properties:
+                                    Text: ="Decisions."
+                                    Size: =12
+                                    FontWeight: =FontWeight.Semibold
+                                    Color: =If(varDark, RGBA(61, 190, 163, 1), RGBA(15, 110, 98, 1))
+                                    Fill: =Color.Transparent
+                                    Height: =20
+                                    FillPortions: =0
+                              - lblBodyApprovals:
+                                  Control: Classic/Label
+                                  Properties:
+                                    Text: ="Approve or send back. Wire OnSelect to your own collection."
+                                    Size: =14
+                                    Color: =If(varDark, RGBA(154, 166, 184, 1), RGBA(92, 103, 122, 1))
+                                    Fill: =Color.Transparent
+                                    Height: =48
+                                    AutoHeight: =true
+                                    FillPortions: =0
+                        - conPagePeople:
+                            Control: GroupContainer
+                            Variant: AutoLayout
+                            Properties:
+                              Visible: =varScreen = "People"
+                              LayoutDirection: =LayoutDirection.Vertical
+                              LayoutAlignItems: =LayoutAlignItems.Stretch
+                              LayoutGap: =8
+                              FillPortions: =0
+                              AlignInContainer: =AlignInContainer.Stretch
+                              Fill: =Color.Transparent
+                              PaddingTop: =4
+                            Children:
+                              - lblKickerPeople:
+                                  Control: Classic/Label
+                                  Properties:
+                                    Text: ="Directory."
+                                    Size: =12
+                                    FontWeight: =FontWeight.Semibold
+                                    Color: =If(varDark, RGBA(61, 190, 163, 1), RGBA(15, 110, 98, 1))
+                                    Fill: =Color.Transparent
+                                    Height: =20
+                                    FillPortions: =0
+                              - lblBodyPeople:
+                                  Control: Classic/Label
+                                  Properties:
+                                    Text: ="Who sits on each team."
+                                    Size: =14
+                                    Color: =If(varDark, RGBA(154, 166, 184, 1), RGBA(92, 103, 122, 1))
+                                    Fill: =Color.Transparent
+                                    Height: =48
+                                    AutoHeight: =true
+                                    FillPortions: =0
+                        - conPageReports:
+                            Control: GroupContainer
+                            Variant: AutoLayout
+                            Properties:
+                              Visible: =varScreen = "Reports"
+                              LayoutDirection: =LayoutDirection.Vertical
+                              LayoutAlignItems: =LayoutAlignItems.Stretch
+                              LayoutGap: =8
+                              FillPortions: =0
+                              AlignInContainer: =AlignInContainer.Stretch
+                              Fill: =Color.Transparent
+                              PaddingTop: =4
+                            Children:
+                              - lblKickerReports:
+                                  Control: Classic/Label
+                                  Properties:
+                                    Text: ="Volume."
+                                    Size: =12
+                                    FontWeight: =FontWeight.Semibold
+                                    Color: =If(varDark, RGBA(61, 190, 163, 1), RGBA(15, 110, 98, 1))
+                                    Fill: =Color.Transparent
+                                    Height: =20
+                                    FillPortions: =0
+                              - lblBodyReports:
+                                  Control: Classic/Label
+                                  Properties:
+                                    Text: ="Counts for the week. Swap in your chart."
+                                    Size: =14
+                                    Color: =If(varDark, RGBA(154, 166, 184, 1), RGBA(92, 103, 122, 1))
+                                    Fill: =Color.Transparent
+                                    Height: =48
+                                    AutoHeight: =true
+                                    FillPortions: =0
+                        - conPageSettings:
+                            Control: GroupContainer
+                            Variant: AutoLayout
+                            Properties:
+                              Visible: =varScreen = "Settings"
+                              LayoutDirection: =LayoutDirection.Vertical
+                              LayoutAlignItems: =LayoutAlignItems.Stretch
+                              LayoutGap: =8
+                              FillPortions: =0
+                              AlignInContainer: =AlignInContainer.Stretch
+                              Fill: =Color.Transparent
+                              PaddingTop: =4
+                            Children:
+                              - lblKickerSettings:
+                                  Control: Classic/Label
+                                  Properties:
+                                    Text: ="Shell."
+                                    Size: =12
+                                    FontWeight: =FontWeight.Semibold
+                                    Color: =If(varDark, RGBA(61, 190, 163, 1), RGBA(15, 110, 98, 1))
+                                    Fill: =Color.Transparent
+                                    Height: =20
+                                    FillPortions: =0
+                              - lblBodySettings:
+                                  Control: Classic/Label
+                                  Properties:
+                                    Text: ="Theme and the rail live in variables varDark and varCollapsed."
+                                    Size: =14
+                                    Color: =If(varDark, RGBA(154, 166, 184, 1), RGBA(92, 103, 122, 1))
+                                    Fill: =Color.Transparent
+                                    Height: =48
+                                    AutoHeight: =true
+                                    FillPortions: =0
+            - conTabs:
+                Control: GroupContainer
+                Variant: AutoLayout
+                Properties:
+                  Visible: =App.Width < 640
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  LayoutAlignItems: =LayoutAlignItems.Center
+                  Height: =64
+                  FillPortions: =0
+                  Fill: =If(varDark, RGBA(20, 26, 33, 1), RGBA(252, 252, 253, 1))
+                  BorderThickness: =1
+                  BorderColor: =If(varDark, RGBA(44, 54, 68, 1), RGBA(227, 230, 238, 1))
+                Children:
+                  - btnTabHome:
+                      Control: Classic/Button
+                      Properties:
+                        Text: ="Home"
+                        OnSelect: |-
+                          =Set(varScreen, "Home")
+                        Size: =11
+                        Height: =64
+                        FillPortions: =1
+                        Fill: =Color.Transparent
+                        Color: =If(varScreen = "Home", If(varDark, RGBA(61, 190, 163, 1), RGBA(15, 110, 98, 1)), If(varDark, RGBA(154, 166, 184, 1), RGBA(92, 103, 122, 1)))
+                        HoverFill: =Color.Transparent
+                        PressedFill: =Color.Transparent
+                        BorderThickness: =0
+                        FontWeight: =FontWeight.Semibold
+                  - btnTabRequests:
+                      Control: Classic/Button
+                      Properties:
+                        Text: ="Requests"
+                        OnSelect: |-
+                          =Set(varScreen, "Requests")
+                        Size: =11
+                        Height: =64
+                        FillPortions: =1
+                        Fill: =Color.Transparent
+                        Color: =If(varScreen = "Requests", If(varDark, RGBA(61, 190, 163, 1), RGBA(15, 110, 98, 1)), If(varDark, RGBA(154, 166, 184, 1), RGBA(92, 103, 122, 1)))
+                        HoverFill: =Color.Transparent
+                        PressedFill: =Color.Transparent
+                        BorderThickness: =0
+                        FontWeight: =FontWeight.Semibold
+                  - btnTabApprovals:
+                      Control: Classic/Button
+                      Properties:
+                        Text: ="Approvals"
+                        OnSelect: |-
+                          =Set(varScreen, "Approvals")
+                        Size: =11
+                        Height: =64
+                        FillPortions: =1
+                        Fill: =Color.Transparent
+                        Color: =If(varScreen = "Approvals", If(varDark, RGBA(61, 190, 163, 1), RGBA(15, 110, 98, 1)), If(varDark, RGBA(154, 166, 184, 1), RGBA(92, 103, 122, 1)))
+                        HoverFill: =Color.Transparent
+                        PressedFill: =Color.Transparent
+                        BorderThickness: =0
+                        FontWeight: =FontWeight.Semibold
+                  - btnTabPeople:
+                      Control: Classic/Button
+                      Properties:
+                        Text: ="People"
+                        OnSelect: |-
+                          =Set(varScreen, "People")
+                        Size: =11
+                        Height: =64
+                        FillPortions: =1
+                        Fill: =Color.Transparent
+                        Color: =If(varScreen = "People", If(varDark, RGBA(61, 190, 163, 1), RGBA(15, 110, 98, 1)), If(varDark, RGBA(154, 166, 184, 1), RGBA(92, 103, 122, 1)))
+                        HoverFill: =Color.Transparent
+                        PressedFill: =Color.Transparent
+                        BorderThickness: =0
+                        FontWeight: =FontWeight.Semibold
+                  - btnTabMore:
+                      Control: Classic/Button
+                      Properties:
+                        Text: ="More"
+                        OnSelect: |-
+                          =Set(varScreen, If(varScreen = "Reports", "Settings", "Reports"))
+                        Size: =11
+                        Height: =64
+                        FillPortions: =1
+                        Fill: =Color.Transparent
+                        Color: =If(varScreen = "Reports" || varScreen = "Settings", If(varDark, RGBA(61, 190, 163, 1), RGBA(15, 110, 98, 1)), If(varDark, RGBA(154, 166, 184, 1), RGBA(92, 103, 122, 1)))
+                        HoverFill: =Color.Transparent
+                        PressedFill: =Color.Transparent
+                        BorderThickness: =0
+                        FontWeight: =FontWeight.Semibold
+
