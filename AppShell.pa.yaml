@@ -1,0 +1,764 @@
+ComponentDefinitions:
+  AppShell:
+    DefinitionType: CanvasComponent
+    Description: |-
+      Responsive app shell: side nav, top bar, bottom tabs and design tokens.
+    AccessAppScope: false
+    CustomProperties:
+      AppTitle:
+        PropertyKind: Input
+        DisplayName: AppTitle
+        Description: Product name
+        DataType: Text
+        Default: ="Workspace"
+      CurrentPage:
+        PropertyKind: Input
+        DisplayName: CurrentPage
+        Description: Key of the active page
+        DataType: Text
+        Default: ="Home"
+      DarkMode:
+        PropertyKind: Input
+        DisplayName: DarkMode
+        Description: Use the dark palette
+        DataType: Boolean
+        Default: =false
+      SidebarCollapsed:
+        PropertyKind: Input
+        DisplayName: SidebarCollapsed
+        Description: Collapse the side navigation
+        DataType: Boolean
+        Default: =false
+      AccentColor:
+        PropertyKind: Input
+        DisplayName: AccentColor
+        Description: Brand colour
+        DataType: Color
+        Default: =RGBA(15,108,189,1)
+      NavigationItems:
+        PropertyKind: Input
+        DisplayName: NavigationItems
+        Description: Key, and Icon (standard icon name or SVG path)
+        DataType: Table
+        Default: |-
+          =Table(
+              {Key: "Home", Icon: "Home"},
+              {Key: "Requests", Icon: "Requests"},
+              {Key: "Approvals", Icon: "Approvals"},
+              {Key: "People", Icon: "People"},
+              {Key: "Reports", Icon: "Reports"},
+              {Key: "Settings", Icon: "Settings"}
+          )
+      Theme:
+        PropertyKind: Output
+        DisplayName: Theme
+        Description: Design tokens
+        DataType: Record
+      Icons:
+        PropertyKind: Output
+        DisplayName: Icons
+        Description: Standard icon paths
+        DataType: Record
+      CurrentTheme:
+        PropertyKind: Output
+        DisplayName: CurrentTheme
+        Description: Surface colour
+        DataType: Color
+      ContentX:
+        PropertyKind: Output
+        DisplayName: ContentX
+        Description: Content left
+        DataType: Number
+      ContentY:
+        PropertyKind: Output
+        DisplayName: ContentY
+        Description: Content top
+        DataType: Number
+      ContentWidth:
+        PropertyKind: Output
+        DisplayName: ContentWidth
+        Description: Content width
+        DataType: Number
+      ContentHeight:
+        PropertyKind: Output
+        DisplayName: ContentHeight
+        Description: Content height
+        DataType: Number
+      OnNavigate:
+        PropertyKind: Event
+        DisplayName: OnNavigate
+        Description: A navigation item was selected
+        ReturnType: None
+        Default: =
+        Parameters:
+          - PageKey:
+              Description: Key of the selected item
+              DataType: Text
+              Default: ="Home"
+      OnToggleSidebar:
+        PropertyKind: Event
+        DisplayName: OnToggleSidebar
+        Description: Collapse button pressed
+        ReturnType: None
+        Default: =
+      OnToggleTheme:
+        PropertyKind: Event
+        DisplayName: OnToggleTheme
+        Description: Appearance button pressed
+        ReturnType: None
+        Default: =
+    Properties:
+      ContentHeight: =Max(0, AppShell.Height - AppShell.ContentY - If(AppShell.Width < 768, 80, 24))
+      ContentWidth: =Max(0, AppShell.Width - AppShell.ContentX - If(AppShell.Width < 768, 16, 24))
+      ContentX: |-
+        =If(
+            AppShell.Width < 768, 16,
+            (AppShell.Width < 1024 || AppShell.SidebarCollapsed), 96,
+            288
+        )
+      ContentY: =72 + If(AppShell.Width < 768, 16, 24)
+      CurrentTheme: =AppShell.Theme.Surface
+      Fill: =AppShell.Theme.Background
+      Height: =App.Height
+      Icons: |-
+        ={
+            Home: "<path d='M3 11l9-8 9 8'/><path d='M5 10v10h5v-6h4v6h5V10'/>",
+            Requests: "<path d='M6 3h9l4 4v14H6z'/><path d='M14 3v5h5M9 13h7M9 17h7'/>",
+            Approvals: "<circle cx='12' cy='12' r='9'/><path d='M8 12l3 3 5-6'/>",
+            People: "<circle cx='9' cy='8' r='3.5'/><path d='M3 20c0-4 3-6 6-6s6 2 6 6M16 5a3.5 3.5 0 010 6.5M18 14c2 1 3 3 3 6'/>",
+            Reports: "<path d='M4 4v16h16M8 16v-4M12 16V8M16 16v-6'/>",
+            Settings: "<path d='M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1'/><circle cx='15' cy='6' r='2'/><circle cx='9' cy='12' r='2'/><circle cx='17' cy='18' r='2'/>",
+            Sun: "<circle cx='12' cy='12' r='4'/><path d='M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M6.5 17.5L5 19'/>",
+            Moon: "<path d='M20 14.5A8.5 8.5 0 019.5 4 8.5 8.5 0 1020 14.5z'/>",
+            ChevronLeft: "<path d='M15 6l-6 6 6 6'/>",
+            ChevronRight: "<path d='M9 6l6 6-6 6'/>"
+        }
+      Theme: |-
+        ={
+            IsDark: AppShell.DarkMode,
+            Background: If(AppShell.DarkMode, RGBA(16,17,19,1), RGBA(245,246,248,1)),
+            Surface: If(AppShell.DarkMode, RGBA(26,27,30,1), RGBA(255,255,255,1)),
+            Border: If(AppShell.DarkMode, RGBA(46,48,54,1), RGBA(228,231,236,1)),
+            TextPrimary: If(AppShell.DarkMode, RGBA(242,243,245,1), RGBA(16,24,40,1)),
+            TextSecondary: If(AppShell.DarkMode, RGBA(161,167,179,1), RGBA(91,100,117,1)),
+            Accent: If(AppShell.DarkMode, ColorFade(AppShell.AccentColor, 35%), AppShell.AccentColor),
+            OnAccent: If(AppShell.DarkMode, RGBA(16,17,19,1), RGBA(255,255,255,1)),
+            AccentSubtle: If(AppShell.DarkMode, ColorFade(ColorFade(AppShell.AccentColor, 35%), -70%), ColorFade(AppShell.AccentColor, 92%)),
+            Hover: If(AppShell.DarkMode, RGBA(255,255,255,0.07), RGBA(16,24,40,0.05)),
+            Pressed: If(AppShell.DarkMode, RGBA(255,255,255,0.12), RGBA(16,24,40,0.1)),
+            Font: Font.'Segoe UI',
+            SpaceXs: 4,
+            SpaceSm: 8,
+            SpaceMd: 12,
+            SpaceLg: 16,
+            SpaceXl: 24,
+            RadiusSm: 4,
+            RadiusMd: 8,
+            RadiusLg: 12,
+            RadiusFull: 999,
+            IconMd: 20,
+            ControlMd: 40,
+            ControlLg: 44,
+            FontCaption: 9,
+            FontBody: 11,
+            FontSubtitle: 13,
+            FontTitle: 18
+        }
+      Width: =App.Width
+    Children:
+      - conRail:
+          Control: GroupContainer@1.5.0
+          Variant: ManualLayout
+          Properties:
+            BorderThickness: =0
+            DropShadow: =DropShadow.None
+            Fill: =AppShell.Theme.Surface
+            Height: =Parent.Height
+            Visible: =AppShell.Width >= 768
+            Width: =If((AppShell.Width < 1024 || AppShell.SidebarCollapsed), 72, 264)
+            X: =0
+            Y: =0
+          Children:
+            - btnLogo:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderColor: =RGBA(0,0,0,0)
+                  BorderThickness: =0
+                  Color: =AppShell.Theme.OnAccent
+                  DisplayMode: =DisplayMode.View
+                  Fill: =AppShell.Theme.Accent
+                  FocusedBorderColor: =AppShell.Theme.Accent
+                  FocusedBorderThickness: =0
+                  Font: =AppShell.Theme.Font
+                  FontWeight: =FontWeight.Semibold
+                  Height: =40
+                  HoverBorderColor: =Self.BorderColor
+                  HoverColor: =AppShell.Theme.OnAccent
+                  HoverFill: =AppShell.Theme.Accent
+                  PressedBorderColor: =Self.BorderColor
+                  PressedColor: =AppShell.Theme.OnAccent
+                  PressedFill: =AppShell.Theme.Accent
+                  RadiusBottomLeft: =AppShell.Theme.RadiusMd
+                  RadiusBottomRight: =AppShell.Theme.RadiusMd
+                  RadiusTopLeft: =AppShell.Theme.RadiusMd
+                  RadiusTopRight: =AppShell.Theme.RadiusMd
+                  Size: =AppShell.Theme.FontSubtitle
+                  Text: =Upper(Left(AppShell.AppTitle, 1))
+                  Width: =40
+                  X: =16
+                  Y: =16
+            - lblBrand:
+                Control: Label@2.5.1
+                Properties:
+                  BorderThickness: =0
+                  Color: =AppShell.Theme.TextPrimary
+                  Font: =AppShell.Theme.Font
+                  FontWeight: =FontWeight.Semibold
+                  Height: =40
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =AppShell.Theme.FontSubtitle
+                  Text: =AppShell.AppTitle
+                  Visible: =!(AppShell.Width < 1024 || AppShell.SidebarCollapsed)
+                  Width: =Max(0, Parent.Width - 80)
+                  Wrap: =false
+                  X: =68
+                  Y: =16
+            - galNav:
+                Control: Gallery@2.15.0
+                Variant: Vertical
+                Properties:
+                  Height: =Max(0, Parent.Height - 84 - 136)
+                  Items: =AppShell.NavigationItems
+                  LoadingSpinner: =LoadingSpinner.None
+                  ShowScrollbar: =false
+                  TemplatePadding: =0
+                  TemplateSize: =48
+                  Width: =Parent.Width - 24
+                  X: =12
+                  Y: =84
+                Children:
+                  - shpRow:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: =RGBA(0,0,0,0)
+                        BorderThickness: =0
+                        Color: =RGBA(0,0,0,0)
+                        DisplayMode: =DisplayMode.View
+                        Fill: =If(AppShell.CurrentPage = ThisItem.Key, AppShell.Theme.AccentSubtle, RGBA(0,0,0,0))
+                        FocusedBorderColor: =AppShell.Theme.Accent
+                        FocusedBorderThickness: =0
+                        Font: =AppShell.Theme.Font
+                        FontWeight: =FontWeight.Semibold
+                        Height: =AppShell.Theme.ControlLg
+                        HoverBorderColor: =Self.BorderColor
+                        HoverColor: =RGBA(0,0,0,0)
+                        HoverFill: =If(AppShell.CurrentPage = ThisItem.Key, AppShell.Theme.AccentSubtle, RGBA(0,0,0,0))
+                        PressedBorderColor: =Self.BorderColor
+                        PressedColor: =RGBA(0,0,0,0)
+                        PressedFill: =If(AppShell.CurrentPage = ThisItem.Key, AppShell.Theme.AccentSubtle, RGBA(0,0,0,0))
+                        RadiusBottomLeft: =AppShell.Theme.RadiusMd
+                        RadiusBottomRight: =AppShell.Theme.RadiusMd
+                        RadiusTopLeft: =AppShell.Theme.RadiusMd
+                        RadiusTopRight: =AppShell.Theme.RadiusMd
+                        TabIndex: =-1
+                        Text: =""
+                        Width: =Parent.TemplateWidth
+                        X: =0
+                        Y: =2
+                  - shpIndicator:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderThickness: =0
+                        Fill: =AppShell.Theme.Accent
+                        Height: =20
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Text: =""
+                        Visible: =AppShell.CurrentPage = ThisItem.Key
+                        Width: =3
+                        X: =0
+                        Y: =14
+                  - imgIcon:
+                      Control: Image@2.2.3
+                      Properties:
+                        Height: =AppShell.Theme.IconMd
+                        Image: |-
+                          ="data:image/svg+xml;utf8," & EncodeUrl(
+                              "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='" &
+                              Substitute(JSON(If(AppShell.CurrentPage = ThisItem.Key, AppShell.Theme.Accent, AppShell.Theme.TextSecondary)), """", "") &
+                              "' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'>" &
+                              Switch(
+                                  ThisItem.Icon,
+                                  "Home", AppShell.Icons.Home,
+                                  "Requests", AppShell.Icons.Requests,
+                                  "Approvals", AppShell.Icons.Approvals,
+                                  "People", AppShell.Icons.People,
+                                  "Reports", AppShell.Icons.Reports,
+                                  "Settings", AppShell.Icons.Settings,
+                                  ThisItem.Icon
+                              ) & "</svg>"
+                          )
+                        Width: =AppShell.Theme.IconMd
+                        X: =14
+                        Y: =14
+                  - lblItem:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderThickness: =0
+                        Color: =If(AppShell.CurrentPage = ThisItem.Key, AppShell.Theme.Accent, AppShell.Theme.TextPrimary)
+                        Font: =AppShell.Theme.Font
+                        FontWeight: =If(AppShell.CurrentPage = ThisItem.Key, FontWeight.Semibold, FontWeight.Normal)
+                        Height: =AppShell.Theme.ControlLg
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =AppShell.Theme.FontBody
+                        Text: =ThisItem.Key
+                        Visible: =!(AppShell.Width < 1024 || AppShell.SidebarCollapsed)
+                        Width: =Max(0, Parent.TemplateWidth - 54)
+                        Wrap: =false
+                        X: =46
+                        Y: =2
+                  - btnRow:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: =RGBA(0,0,0,0)
+                        BorderThickness: =0
+                        Color: =RGBA(0,0,0,0)
+                        Fill: =RGBA(0,0,0,0)
+                        FocusedBorderColor: =AppShell.Theme.Accent
+                        FocusedBorderThickness: =2
+                        Font: =AppShell.Theme.Font
+                        Height: =AppShell.Theme.ControlLg
+                        HoverBorderColor: =Self.BorderColor
+                        HoverColor: =RGBA(0,0,0,0)
+                        HoverFill: =AppShell.Theme.Hover
+                        OnSelect: =AppShell.OnNavigate(ThisItem.Key)
+                        PressedBorderColor: =Self.BorderColor
+                        PressedColor: =RGBA(0,0,0,0)
+                        PressedFill: =AppShell.Theme.Pressed
+                        RadiusBottomLeft: =AppShell.Theme.RadiusMd
+                        RadiusBottomRight: =AppShell.Theme.RadiusMd
+                        RadiusTopLeft: =AppShell.Theme.RadiusMd
+                        RadiusTopRight: =AppShell.Theme.RadiusMd
+                        Text: =ThisItem.Key
+                        Tooltip: =ThisItem.Key
+                        Width: =Parent.TemplateWidth
+                        X: =0
+                        Y: =2
+            - imgToggle:
+                Control: Image@2.2.3
+                Properties:
+                  Height: =AppShell.Theme.IconMd
+                  Image: |-
+                    ="data:image/svg+xml;utf8," & EncodeUrl(
+                        "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='" &
+                        Substitute(JSON(AppShell.Theme.TextSecondary), """", "") &
+                        "' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'>" &
+                        If((AppShell.Width < 1024 || AppShell.SidebarCollapsed), AppShell.Icons.ChevronRight, AppShell.Icons.ChevronLeft) & "</svg>"
+                    )
+                  Visible: =AppShell.Width >= 1024
+                  Width: =AppShell.Theme.IconMd
+                  X: =26
+                  Y: =Parent.Height - 116
+            - lblToggle:
+                Control: Label@2.5.1
+                Properties:
+                  BorderThickness: =0
+                  Color: =AppShell.Theme.TextSecondary
+                  Font: =AppShell.Theme.Font
+                  Height: =40
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =AppShell.Theme.FontBody
+                  Text: ="Collapse"
+                  Visible: =AppShell.Width >= 1024 && !(AppShell.Width < 1024 || AppShell.SidebarCollapsed)
+                  Width: =120
+                  X: =58
+                  Y: =Parent.Height - 126
+            - btnToggle:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderColor: =RGBA(0,0,0,0)
+                  BorderThickness: =0
+                  Color: =RGBA(0,0,0,0)
+                  Fill: =RGBA(0,0,0,0)
+                  FocusedBorderColor: =AppShell.Theme.Accent
+                  FocusedBorderThickness: =2
+                  Font: =AppShell.Theme.Font
+                  Height: =AppShell.Theme.ControlMd
+                  HoverBorderColor: =Self.BorderColor
+                  HoverColor: =RGBA(0,0,0,0)
+                  HoverFill: =AppShell.Theme.Hover
+                  OnSelect: =AppShell.OnToggleSidebar()
+                  PressedBorderColor: =Self.BorderColor
+                  PressedColor: =RGBA(0,0,0,0)
+                  PressedFill: =AppShell.Theme.Pressed
+                  RadiusBottomLeft: =AppShell.Theme.RadiusMd
+                  RadiusBottomRight: =AppShell.Theme.RadiusMd
+                  RadiusTopLeft: =AppShell.Theme.RadiusMd
+                  RadiusTopRight: =AppShell.Theme.RadiusMd
+                  Text: =If((AppShell.Width < 1024 || AppShell.SidebarCollapsed), "Expand navigation", "Collapse navigation")
+                  Tooltip: =Self.Text
+                  Visible: =AppShell.Width >= 1024
+                  Width: =Parent.Width - 24
+                  X: =12
+                  Y: =Parent.Height - 126
+            - shpFooterLine:
+                Control: Label@2.5.1
+                Properties:
+                  BorderThickness: =0
+                  Fill: =AppShell.Theme.Border
+                  Height: =1
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Text: =""
+                  Width: =Parent.Width
+                  X: =0
+                  Y: =Parent.Height - 76
+            - btnAvatar:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderColor: =RGBA(0,0,0,0)
+                  BorderThickness: =0
+                  Color: =AppShell.Theme.Accent
+                  DisplayMode: =DisplayMode.View
+                  Fill: =AppShell.Theme.AccentSubtle
+                  FocusedBorderColor: =AppShell.Theme.Accent
+                  FocusedBorderThickness: =0
+                  Font: =AppShell.Theme.Font
+                  FontWeight: =FontWeight.Semibold
+                  Height: =40
+                  HoverBorderColor: =Self.BorderColor
+                  HoverColor: =AppShell.Theme.Accent
+                  HoverFill: =AppShell.Theme.AccentSubtle
+                  PressedBorderColor: =Self.BorderColor
+                  PressedColor: =AppShell.Theme.Accent
+                  PressedFill: =AppShell.Theme.AccentSubtle
+                  RadiusBottomLeft: =AppShell.Theme.RadiusFull
+                  RadiusBottomRight: =AppShell.Theme.RadiusFull
+                  RadiusTopLeft: =AppShell.Theme.RadiusFull
+                  RadiusTopRight: =AppShell.Theme.RadiusFull
+                  Size: =AppShell.Theme.FontBody
+                  Text: =Upper(Left(User().FullName, 1))
+                  Tooltip: =User().FullName
+                  Width: =40
+                  X: =16
+                  Y: =Parent.Height - 58
+            - lblUser:
+                Control: Label@2.5.1
+                Properties:
+                  BorderThickness: =0
+                  Color: =AppShell.Theme.TextPrimary
+                  Font: =AppShell.Theme.Font
+                  FontWeight: =FontWeight.Semibold
+                  Height: =20
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =AppShell.Theme.FontBody
+                  Text: =User().FullName
+                  Visible: =!(AppShell.Width < 1024 || AppShell.SidebarCollapsed)
+                  Width: =Max(0, Parent.Width - 80)
+                  Wrap: =false
+                  X: =68
+                  Y: =Parent.Height - 58
+            - lblEmail:
+                Control: Label@2.5.1
+                Properties:
+                  BorderThickness: =0
+                  Color: =AppShell.Theme.TextSecondary
+                  Font: =AppShell.Theme.Font
+                  Height: =20
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =AppShell.Theme.FontCaption
+                  Text: =User().Email
+                  Visible: =!(AppShell.Width < 1024 || AppShell.SidebarCollapsed)
+                  Width: =Max(0, Parent.Width - 80)
+                  Wrap: =false
+                  X: =68
+                  Y: =Parent.Height - 38
+            - shpEdge:
+                Control: Label@2.5.1
+                Properties:
+                  BorderThickness: =0
+                  Fill: =AppShell.Theme.Border
+                  Height: =Parent.Height
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Text: =""
+                  Width: =1
+                  X: =Parent.Width - 1
+                  Y: =0
+      - conHeader:
+          Control: GroupContainer@1.5.0
+          Variant: ManualLayout
+          Properties:
+            BorderThickness: =0
+            DropShadow: =DropShadow.None
+            Fill: =AppShell.Theme.Surface
+            Height: =72
+            Width: =Parent.Width - Self.X
+            X: =If(AppShell.Width < 768, 0, conRail.Width)
+            Y: =0
+          Children:
+            - lblEyebrow:
+                Control: Label@2.5.1
+                Properties:
+                  BorderThickness: =0
+                  Color: =AppShell.Theme.TextSecondary
+                  Font: =AppShell.Theme.Font
+                  FontWeight: =FontWeight.Semibold
+                  Height: =16
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =AppShell.Theme.FontCaption
+                  Text: =Upper(AppShell.AppTitle)
+                  Width: =Max(0, Parent.Width - 104)
+                  Wrap: =false
+                  X: =If(Parent.Width < 768, 16, 24)
+                  Y: =14
+            - lblTitle:
+                Control: Label@2.5.1
+                Properties:
+                  BorderThickness: =0
+                  Color: =AppShell.Theme.TextPrimary
+                  Font: =AppShell.Theme.Font
+                  FontWeight: =FontWeight.Semibold
+                  Height: =32
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =If(Parent.Width < 480, AppShell.Theme.FontSubtitle + 2, AppShell.Theme.FontTitle)
+                  Text: =AppShell.CurrentPage
+                  Width: =Max(0, Parent.Width - 104)
+                  Wrap: =false
+                  X: =If(Parent.Width < 768, 16, 24)
+                  Y: =30
+            - shpThemeButton:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderColor: =AppShell.Theme.Border
+                  BorderThickness: =1
+                  Color: =RGBA(0,0,0,0)
+                  DisplayMode: =DisplayMode.View
+                  Fill: =AppShell.Theme.Surface
+                  FocusedBorderColor: =AppShell.Theme.Accent
+                  FocusedBorderThickness: =0
+                  Font: =AppShell.Theme.Font
+                  FontWeight: =FontWeight.Semibold
+                  Height: =40
+                  HoverBorderColor: =Self.BorderColor
+                  HoverColor: =RGBA(0,0,0,0)
+                  HoverFill: =AppShell.Theme.Surface
+                  PressedBorderColor: =Self.BorderColor
+                  PressedColor: =RGBA(0,0,0,0)
+                  PressedFill: =AppShell.Theme.Surface
+                  RadiusBottomLeft: =AppShell.Theme.RadiusMd
+                  RadiusBottomRight: =AppShell.Theme.RadiusMd
+                  RadiusTopLeft: =AppShell.Theme.RadiusMd
+                  RadiusTopRight: =AppShell.Theme.RadiusMd
+                  TabIndex: =-1
+                  Text: =""
+                  Width: =40
+                  X: =Parent.Width - 40 - If(Parent.Width < 768, 16, 24)
+                  Y: =16
+            - imgTheme:
+                Control: Image@2.2.3
+                Properties:
+                  Height: =AppShell.Theme.IconMd
+                  Image: |-
+                    ="data:image/svg+xml;utf8," & EncodeUrl(
+                        "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='" &
+                        Substitute(JSON(AppShell.Theme.TextPrimary), """", "") &
+                        "' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'>" &
+                        If(AppShell.Theme.IsDark, AppShell.Icons.Sun, AppShell.Icons.Moon) & "</svg>"
+                    )
+                  Width: =AppShell.Theme.IconMd
+                  X: =Parent.Width - 30 - If(Parent.Width < 768, 16, 24)
+                  Y: =26
+            - btnTheme:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderColor: =RGBA(0,0,0,0)
+                  BorderThickness: =0
+                  Color: =RGBA(0,0,0,0)
+                  Fill: =RGBA(0,0,0,0)
+                  FocusedBorderColor: =AppShell.Theme.Accent
+                  FocusedBorderThickness: =2
+                  Font: =AppShell.Theme.Font
+                  Height: =40
+                  HoverBorderColor: =Self.BorderColor
+                  HoverColor: =RGBA(0,0,0,0)
+                  HoverFill: =AppShell.Theme.Hover
+                  OnSelect: =AppShell.OnToggleTheme()
+                  PressedBorderColor: =Self.BorderColor
+                  PressedColor: =RGBA(0,0,0,0)
+                  PressedFill: =AppShell.Theme.Pressed
+                  RadiusBottomLeft: =AppShell.Theme.RadiusMd
+                  RadiusBottomRight: =AppShell.Theme.RadiusMd
+                  RadiusTopLeft: =AppShell.Theme.RadiusMd
+                  RadiusTopRight: =AppShell.Theme.RadiusMd
+                  Text: =If(AppShell.Theme.IsDark, "Switch to light mode", "Switch to dark mode")
+                  Tooltip: =Self.Text
+                  Width: =40
+                  X: =Parent.Width - 40 - If(Parent.Width < 768, 16, 24)
+                  Y: =16
+            - shpEdgeHeader:
+                Control: Label@2.5.1
+                Properties:
+                  BorderThickness: =0
+                  Fill: =AppShell.Theme.Border
+                  Height: =1
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Text: =""
+                  Width: =Parent.Width
+                  X: =0
+                  Y: =Parent.Height - 1
+      - conBottomNav:
+          Control: GroupContainer@1.5.0
+          Variant: ManualLayout
+          Properties:
+            BorderThickness: =0
+            DropShadow: =DropShadow.None
+            Fill: =AppShell.Theme.Surface
+            Height: =64
+            Visible: =AppShell.Width < 768
+            Width: =Parent.Width
+            X: =0
+            Y: =Parent.Height - 64
+          Children:
+            - galTabs:
+                Control: Gallery@2.15.0
+                Variant: Horizontal
+                Properties:
+                  Height: =Parent.Height
+                  Items: =AppShell.NavigationItems
+                  LoadingSpinner: =LoadingSpinner.None
+                  ShowScrollbar: =false
+                  TemplatePadding: =0
+                  TemplateSize: =Max(48, Parent.Width / Max(1, CountRows(AppShell.NavigationItems)))
+                  Width: =Parent.Width
+                  X: =0
+                  Y: =0
+                Children:
+                  - shpIndicatorTab:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderThickness: =0
+                        Fill: =AppShell.Theme.Accent
+                        Height: =3
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Text: =""
+                        Visible: =AppShell.CurrentPage = ThisItem.Key
+                        Width: =24
+                        X: =(Parent.TemplateWidth - 24) / 2
+                        Y: =0
+                  - imgIconTab:
+                      Control: Image@2.2.3
+                      Properties:
+                        Height: =AppShell.Theme.IconMd
+                        Image: |-
+                          ="data:image/svg+xml;utf8," & EncodeUrl(
+                              "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='" &
+                              Substitute(JSON(If(AppShell.CurrentPage = ThisItem.Key, AppShell.Theme.Accent, AppShell.Theme.TextSecondary)), """", "") &
+                              "' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'>" &
+                              Switch(
+                                  ThisItem.Icon,
+                                  "Home", AppShell.Icons.Home,
+                                  "Requests", AppShell.Icons.Requests,
+                                  "Approvals", AppShell.Icons.Approvals,
+                                  "People", AppShell.Icons.People,
+                                  "Reports", AppShell.Icons.Reports,
+                                  "Settings", AppShell.Icons.Settings,
+                                  ThisItem.Icon
+                              ) & "</svg>"
+                          )
+                        Width: =AppShell.Theme.IconMd
+                        X: =(Parent.TemplateWidth - AppShell.Theme.IconMd) / 2
+                        Y: =12
+                  - lblTab:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderThickness: =0
+                        Color: =If(AppShell.CurrentPage = ThisItem.Key, AppShell.Theme.Accent, AppShell.Theme.TextSecondary)
+                        Font: =AppShell.Theme.Font
+                        FontWeight: =If(AppShell.CurrentPage = ThisItem.Key, FontWeight.Semibold, FontWeight.Normal)
+                        Height: =18
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =If(Parent.TemplateWidth < 64, AppShell.Theme.FontCaption - 1, AppShell.Theme.FontCaption)
+                        Text: =ThisItem.Key
+                        Width: =Parent.TemplateWidth
+                        Wrap: =false
+                        X: =0
+                        Y: =38
+                  - btnTab:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: =RGBA(0,0,0,0)
+                        BorderThickness: =0
+                        Color: =RGBA(0,0,0,0)
+                        Fill: =RGBA(0,0,0,0)
+                        FocusedBorderColor: =AppShell.Theme.Accent
+                        FocusedBorderThickness: =2
+                        Font: =AppShell.Theme.Font
+                        Height: =56
+                        HoverBorderColor: =Self.BorderColor
+                        HoverColor: =RGBA(0,0,0,0)
+                        HoverFill: =AppShell.Theme.Hover
+                        OnSelect: =AppShell.OnNavigate(ThisItem.Key)
+                        PressedBorderColor: =Self.BorderColor
+                        PressedColor: =RGBA(0,0,0,0)
+                        PressedFill: =AppShell.Theme.Pressed
+                        RadiusBottomLeft: =AppShell.Theme.RadiusMd
+                        RadiusBottomRight: =AppShell.Theme.RadiusMd
+                        RadiusTopLeft: =AppShell.Theme.RadiusMd
+                        RadiusTopRight: =AppShell.Theme.RadiusMd
+                        Text: =ThisItem.Key
+                        Tooltip: =ThisItem.Key
+                        Width: =Parent.TemplateWidth - 4
+                        X: =2
+                        Y: =4
+            - shpEdgeTab:
+                Control: Label@2.5.1
+                Properties:
+                  BorderThickness: =0
+                  Fill: =AppShell.Theme.Border
+                  Height: =1
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Text: =""
+                  Width: =Parent.Width
+                  X: =0
+                  Y: =0
