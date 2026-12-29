@@ -1,0 +1,528 @@
+ComponentDefinitions:
+  cmpDateSelector:
+    DefinitionType: CanvasComponent
+    Description: |-
+      Compact horizontal date selector: year, month and day rows with independent navigation.
+    AccessAppScope: false
+    CustomProperties:
+      SelectedDate:
+        PropertyKind: Input
+        DisplayName: SelectedDate
+        Description: The currently selected date (controlled by parent)
+        DataType: DateAndTime
+        Default: =Today()
+      AccentColor:
+        PropertyKind: Input
+        DisplayName: AccentColor
+        Description: Highlight colour for the selected month and day
+        DataType: Color
+        Default: =RGBA(255, 149, 0, 1)
+      SurfaceColor:
+        PropertyKind: Input
+        DisplayName: SurfaceColor
+        Description: Background of the selector
+        DataType: Color
+        Default: =RGBA(26, 27, 30, 1)
+      TextColor:
+        PropertyKind: Input
+        DisplayName: TextColor
+        Description: Colour for the year and selected items
+        DataType: Color
+        Default: =RGBA(242, 243, 245, 1)
+      SecondaryColor:
+        PropertyKind: Input
+        DisplayName: SecondaryColor
+        Description: Colour for unselected months and days
+        DataType: Color
+        Default: =RGBA(161, 167, 179, 1)
+      BorderColor:
+        PropertyKind: Input
+        DisplayName: BorderColor
+        Description: Subtle border / divider colour
+        DataType: Color
+        Default: =RGBA(46, 48, 54, 1)
+      ChipColor:
+        PropertyKind: Input
+        DisplayName: ChipColor
+        Description: Background of unselected month and day chips
+        DataType: Color
+        Default: =RGBA(38, 40, 45, 1)
+      ShowFooter:
+        PropertyKind: Input
+        DisplayName: ShowFooter
+        Description: Show the full date label under the day row
+        DataType: Boolean
+        Default: =true
+      OnDateChange:
+        PropertyKind: Event
+        DisplayName: OnDateChange
+        Description: Fired when the user changes the selected date
+        ReturnType: None
+        Default: =
+        Parameters:
+          - NewDate:
+              Description: The newly selected date
+              DataType: DateAndTime
+              Default: =Today()
+    Properties:
+      Fill: =cmpDateSelector.SurfaceColor
+      Height: =If(cmpDateSelector.ShowFooter, 96, 78)
+      Width: =Parent.Width
+      # Internal working date – parent can still force SelectedDate
+      varDate: =cmpDateSelector.SelectedDate
+    Children:
+      # ── YEAR ROW ──────────────────────────────────────────────────────────
+      - conYear:
+          Control: GroupContainer@1.5.0
+          Variant: ManualLayout
+          Properties:
+            BorderThickness: =0
+            DropShadow: =DropShadow.None
+            Fill: =RGBA(0, 0, 0, 0)
+            Height: =20
+            Width: =Parent.Width
+            X: =0
+            Y: =4
+          Children:
+            - lblYearLabel:
+                Control: Label@2.5.1
+                Properties:
+                  BorderThickness: =0
+                  Color: =cmpDateSelector.SecondaryColor
+                  Font: =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Semibold
+                  Height: =20
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =9
+                  Text: ="YEAR"
+                  Width: =40
+                  X: =8
+                  Y: =0
+            - btnYearPrev:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderColor: =RGBA(0, 0, 0, 0)
+                  BorderThickness: =0
+                  Color: =cmpDateSelector.SecondaryColor
+                  Fill: =RGBA(0, 0, 0, 0)
+                  FocusedBorderColor: =cmpDateSelector.AccentColor
+                  FocusedBorderThickness: =1
+                  Font: =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Semibold
+                  Height: =20
+                  HoverBorderColor: =Self.BorderColor
+                  HoverColor: =cmpDateSelector.TextColor
+                  HoverFill: =RGBA(255, 255, 255, 0.06)
+                  OnSelect: |-
+                    =With(
+                        {
+                            d: DateAdd(cmpDateSelector.SelectedDate, -1, TimeUnit.Years)
+                        },
+                        cmpDateSelector.OnDateChange(d)
+                    )
+                  PressedBorderColor: =Self.BorderColor
+                  PressedColor: =cmpDateSelector.TextColor
+                  PressedFill: =RGBA(255, 255, 255, 0.1)
+                  RadiusBottomLeft: =4
+                  RadiusBottomRight: =4
+                  RadiusTopLeft: =4
+                  RadiusTopRight: =4
+                  Size: =11
+                  Text: ="<"
+                  Tooltip: ="Previous year"
+                  Width: =24
+                  X: =Parent.Width - 80
+                  Y: =0
+            - lblYear:
+                Control: Label@2.5.1
+                Properties:
+                  Align: =Align.Center
+                  BorderThickness: =0
+                  Color: =cmpDateSelector.TextColor
+                  Font: =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Semibold
+                  Height: =20
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =11
+                  Text: =Text(Year(cmpDateSelector.SelectedDate), "0000")
+                  Width: =40
+                  X: =Parent.Width - 56
+                  Y: =0
+            - btnYearNext:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderColor: =RGBA(0, 0, 0, 0)
+                  BorderThickness: =0
+                  Color: =cmpDateSelector.SecondaryColor
+                  Fill: =RGBA(0, 0, 0, 0)
+                  FocusedBorderColor: =cmpDateSelector.AccentColor
+                  FocusedBorderThickness: =1
+                  Font: =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Semibold
+                  Height: =20
+                  HoverBorderColor: =Self.BorderColor
+                  HoverColor: =cmpDateSelector.TextColor
+                  HoverFill: =RGBA(255, 255, 255, 0.06)
+                  OnSelect: |-
+                    =With(
+                        {
+                            d: DateAdd(cmpDateSelector.SelectedDate, 1, TimeUnit.Years)
+                        },
+                        cmpDateSelector.OnDateChange(d)
+                    )
+                  PressedBorderColor: =Self.BorderColor
+                  PressedColor: =cmpDateSelector.TextColor
+                  PressedFill: =RGBA(255, 255, 255, 0.1)
+                  RadiusBottomLeft: =4
+                  RadiusBottomRight: =4
+                  RadiusTopLeft: =4
+                  RadiusTopRight: =4
+                  Size: =11
+                  Text: =">"
+                  Tooltip: ="Next year"
+                  Width: =24
+                  X: =Parent.Width - 20
+                  Y: =0
+
+      # ── MONTH ROW ─────────────────────────────────────────────────────────
+      - conMonth:
+          Control: GroupContainer@1.5.0
+          Variant: ManualLayout
+          Properties:
+            BorderThickness: =0
+            DropShadow: =DropShadow.None
+            Fill: =RGBA(0, 0, 0, 0)
+            Height: =26
+            Width: =Parent.Width
+            X: =0
+            Y: =26
+          Children:
+            - btnMonthPrev:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderColor: =RGBA(0, 0, 0, 0)
+                  BorderThickness: =0
+                  Color: =cmpDateSelector.SecondaryColor
+                  Fill: =RGBA(0, 0, 0, 0)
+                  FocusedBorderColor: =cmpDateSelector.AccentColor
+                  FocusedBorderThickness: =1
+                  Font: =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Semibold
+                  Height: =24
+                  HoverBorderColor: =Self.BorderColor
+                  HoverColor: =cmpDateSelector.TextColor
+                  HoverFill: =RGBA(255, 255, 255, 0.06)
+                  OnSelect: |-
+                    =With(
+                        {
+                            newMonth: DateAdd(cmpDateSelector.SelectedDate, -1, TimeUnit.Months),
+                            day: Day(cmpDateSelector.SelectedDate)
+                        },
+                        With(
+                            {
+                                lastDay: Day(DateAdd(Date(Year(newMonth), Month(newMonth) + 1, 1), -1, TimeUnit.Days))
+                            },
+                            cmpDateSelector.OnDateChange(
+                                Date(Year(newMonth), Month(newMonth), Min(day, lastDay))
+                            )
+                        )
+                    )
+                  PressedBorderColor: =Self.BorderColor
+                  PressedColor: =cmpDateSelector.TextColor
+                  PressedFill: =RGBA(255, 255, 255, 0.1)
+                  RadiusBottomLeft: =4
+                  RadiusBottomRight: =4
+                  RadiusTopLeft: =4
+                  RadiusTopRight: =4
+                  Size: =12
+                  Text: ="<"
+                  Tooltip: ="Previous month"
+                  Width: =22
+                  X: =2
+                  Y: =1
+            - galMonths:
+                Control: Gallery@2.15.0
+                Variant: Horizontal
+                Properties:
+                  Height: =24
+                  Items: |-
+                    =With(
+                        {
+                            base: cmpDateSelector.SelectedDate
+                        },
+                        ForAll(
+                            Sequence(11, -5),
+                            With(
+                                {
+                                    m: DateAdd(base, Value, TimeUnit.Months)
+                                },
+                                {
+                                    Offset: Value,
+                                    MonthDate: m,
+                                    Label: Text(m, "mmm"),
+                                    IsSelected: Value = 0
+                                }
+                            )
+                        )
+                    )
+                  LoadingSpinner: =LoadingSpinner.None
+                  ShowScrollbar: =false
+                  TemplatePadding: =0
+                  TemplateSize: =Max(28, (Parent.Width - 48) / 11)
+                  Width: =Parent.Width - 48
+                  X: =24
+                  Y: =1
+                Children:
+                  - btnMonth:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: =RGBA(0, 0, 0, 0)
+                        BorderThickness: =0
+                        Color: =If(ThisItem.IsSelected, RGBA(255, 255, 255, 1), cmpDateSelector.SecondaryColor)
+                        Fill: =If(ThisItem.IsSelected, cmpDateSelector.AccentColor, cmpDateSelector.ChipColor)
+                        FocusedBorderColor: =cmpDateSelector.AccentColor
+                        FocusedBorderThickness: =1
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =If(ThisItem.IsSelected, FontWeight.Semibold, FontWeight.Normal)
+                        Height: =22
+                        HoverBorderColor: =Self.BorderColor
+                        HoverColor: =If(ThisItem.IsSelected, RGBA(255, 255, 255, 1), cmpDateSelector.TextColor)
+                        HoverFill: =If(ThisItem.IsSelected, cmpDateSelector.AccentColor, RGBA(255, 255, 255, 0.08))
+                        OnSelect: |-
+                          =With(
+                              {
+                                  day: Day(cmpDateSelector.SelectedDate),
+                                  target: ThisItem.MonthDate
+                              },
+                              With(
+                                  {
+                                      lastDay: Day(DateAdd(Date(Year(target), Month(target) + 1, 1), -1, TimeUnit.Days))
+                                  },
+                                  cmpDateSelector.OnDateChange(
+                                      Date(Year(target), Month(target), Min(day, lastDay))
+                                  )
+                              )
+                          )
+                        PressedBorderColor: =Self.BorderColor
+                        PressedColor: =If(ThisItem.IsSelected, RGBA(255, 255, 255, 1), cmpDateSelector.TextColor)
+                        PressedFill: =If(ThisItem.IsSelected, ColorFade(cmpDateSelector.AccentColor, -10%), RGBA(255, 255, 255, 0.12))
+                        RadiusBottomLeft: =11
+                        RadiusBottomRight: =11
+                        RadiusTopLeft: =11
+                        RadiusTopRight: =11
+                        Size: =10
+                        Text: =ThisItem.Label
+                        Tooltip: =Text(ThisItem.MonthDate, "mmmm yyyy")
+                        Width: =Parent.TemplateWidth - 2
+                        X: =1
+                        Y: =0
+            - btnMonthNext:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderColor: =RGBA(0, 0, 0, 0)
+                  BorderThickness: =0
+                  Color: =cmpDateSelector.SecondaryColor
+                  Fill: =RGBA(0, 0, 0, 0)
+                  FocusedBorderColor: =cmpDateSelector.AccentColor
+                  FocusedBorderThickness: =1
+                  Font: =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Semibold
+                  Height: =24
+                  HoverBorderColor: =Self.BorderColor
+                  HoverColor: =cmpDateSelector.TextColor
+                  HoverFill: =RGBA(255, 255, 255, 0.06)
+                  OnSelect: |-
+                    =With(
+                        {
+                            newMonth: DateAdd(cmpDateSelector.SelectedDate, 1, TimeUnit.Months),
+                            day: Day(cmpDateSelector.SelectedDate)
+                        },
+                        With(
+                            {
+                                lastDay: Day(DateAdd(Date(Year(newMonth), Month(newMonth) + 1, 1), -1, TimeUnit.Days))
+                            },
+                            cmpDateSelector.OnDateChange(
+                                Date(Year(newMonth), Month(newMonth), Min(day, lastDay))
+                            )
+                        )
+                    )
+                  PressedBorderColor: =Self.BorderColor
+                  PressedColor: =cmpDateSelector.TextColor
+                  PressedFill: =RGBA(255, 255, 255, 0.1)
+                  RadiusBottomLeft: =4
+                  RadiusBottomRight: =4
+                  RadiusTopLeft: =4
+                  RadiusTopRight: =4
+                  Size: =12
+                  Text: =">"
+                  Tooltip: ="Next month"
+                  Width: =22
+                  X: =Parent.Width - 24
+                  Y: =1
+
+      # ── DAY ROW ───────────────────────────────────────────────────────────
+      - conDay:
+          Control: GroupContainer@1.5.0
+          Variant: ManualLayout
+          Properties:
+            BorderThickness: =0
+            DropShadow: =DropShadow.None
+            Fill: =RGBA(0, 0, 0, 0)
+            Height: =26
+            Width: =Parent.Width
+            X: =0
+            Y: =54
+          Children:
+            - btnDayPrev:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderColor: =RGBA(0, 0, 0, 0)
+                  BorderThickness: =0
+                  Color: =cmpDateSelector.SecondaryColor
+                  Fill: =RGBA(0, 0, 0, 0)
+                  FocusedBorderColor: =cmpDateSelector.AccentColor
+                  FocusedBorderThickness: =1
+                  Font: =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Semibold
+                  Height: =24
+                  HoverBorderColor: =Self.BorderColor
+                  HoverColor: =cmpDateSelector.TextColor
+                  HoverFill: =RGBA(255, 255, 255, 0.06)
+                  OnSelect: |-
+                    =cmpDateSelector.OnDateChange(
+                        DateAdd(cmpDateSelector.SelectedDate, -1, TimeUnit.Days)
+                    )
+                  PressedBorderColor: =Self.BorderColor
+                  PressedColor: =cmpDateSelector.TextColor
+                  PressedFill: =RGBA(255, 255, 255, 0.1)
+                  RadiusBottomLeft: =4
+                  RadiusBottomRight: =4
+                  RadiusTopLeft: =4
+                  RadiusTopRight: =4
+                  Size: =12
+                  Text: ="<"
+                  Tooltip: ="Previous day"
+                  Width: =22
+                  X: =2
+                  Y: =1
+            - galDays:
+                Control: Gallery@2.15.0
+                Variant: Horizontal
+                Properties:
+                  Height: =24
+                  Items: |-
+                    =With(
+                        {
+                            base: cmpDateSelector.SelectedDate
+                        },
+                        ForAll(
+                            Sequence(11, -5),
+                            With(
+                                {
+                                    d: DateAdd(base, Value, TimeUnit.Days)
+                                },
+                                {
+                                    Offset: Value,
+                                    DayDate: d,
+                                    Label: Text(Day(d)),
+                                    IsSelected: Value = 0
+                                }
+                            )
+                        )
+                    )
+                  LoadingSpinner: =LoadingSpinner.None
+                  ShowScrollbar: =false
+                  TemplatePadding: =0
+                  TemplateSize: =Max(28, (Parent.Width - 48) / 11)
+                  Width: =Parent.Width - 48
+                  X: =24
+                  Y: =1
+                Children:
+                  - btnDay:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: =RGBA(0, 0, 0, 0)
+                        BorderThickness: =0
+                        Color: =If(ThisItem.IsSelected, RGBA(255, 255, 255, 1), cmpDateSelector.SecondaryColor)
+                        Fill: =If(ThisItem.IsSelected, cmpDateSelector.AccentColor, cmpDateSelector.ChipColor)
+                        FocusedBorderColor: =cmpDateSelector.AccentColor
+                        FocusedBorderThickness: =1
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =If(ThisItem.IsSelected, FontWeight.Semibold, FontWeight.Normal)
+                        Height: =22
+                        HoverBorderColor: =Self.BorderColor
+                        HoverColor: =If(ThisItem.IsSelected, RGBA(255, 255, 255, 1), cmpDateSelector.TextColor)
+                        HoverFill: =If(ThisItem.IsSelected, cmpDateSelector.AccentColor, RGBA(255, 255, 255, 0.08))
+                        OnSelect: |-
+                          =cmpDateSelector.OnDateChange(ThisItem.DayDate)
+                        PressedBorderColor: =Self.BorderColor
+                        PressedColor: =If(ThisItem.IsSelected, RGBA(255, 255, 255, 1), cmpDateSelector.TextColor)
+                        PressedFill: =If(ThisItem.IsSelected, ColorFade(cmpDateSelector.AccentColor, -10%), RGBA(255, 255, 255, 0.12))
+                        RadiusBottomLeft: =11
+                        RadiusBottomRight: =11
+                        RadiusTopLeft: =11
+                        RadiusTopRight: =11
+                        Size: =10
+                        Text: =ThisItem.Label
+                        Tooltip: =Text(ThisItem.DayDate, "dddd, d mmmm yyyy")
+                        Width: =Parent.TemplateWidth - 2
+                        X: =1
+                        Y: =0
+            - btnDayNext:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderColor: =RGBA(0, 0, 0, 0)
+                  BorderThickness: =0
+                  Color: =cmpDateSelector.SecondaryColor
+                  Fill: =RGBA(0, 0, 0, 0)
+                  FocusedBorderColor: =cmpDateSelector.AccentColor
+                  FocusedBorderThickness: =1
+                  Font: =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Semibold
+                  Height: =24
+                  HoverBorderColor: =Self.BorderColor
+                  HoverColor: =cmpDateSelector.TextColor
+                  HoverFill: =RGBA(255, 255, 255, 0.06)
+                  OnSelect: |-
+                    =cmpDateSelector.OnDateChange(
+                        DateAdd(cmpDateSelector.SelectedDate, 1, TimeUnit.Days)
+                    )
+                  PressedBorderColor: =Self.BorderColor
+                  PressedColor: =cmpDateSelector.TextColor
+                  PressedFill: =RGBA(255, 255, 255, 0.1)
+                  RadiusBottomLeft: =4
+                  RadiusBottomRight: =4
+                  RadiusTopLeft: =4
+                  RadiusTopRight: =4
+                  Size: =12
+                  Text: =">"
+                  Tooltip: ="Next day"
+                  Width: =22
+                  X: =Parent.Width - 24
+                  Y: =1
+
+      # ── FOOTER (optional full date) ───────────────────────────────────────
+      - lblFooter:
+          Control: Label@2.5.1
+          Properties:
+            Align: =Align.Center
+            BorderThickness: =0
+            Color: =cmpDateSelector.SecondaryColor
+            Font: =Font.'Segoe UI'
+            Height: =16
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Size: =10
+            Text: =Text(cmpDateSelector.SelectedDate, "dddd, d mmmm yyyy")
+            Visible: =cmpDateSelector.ShowFooter
+            Width: =Parent.Width
+            X: =0
+            Y: =80
