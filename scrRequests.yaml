@@ -1,0 +1,729 @@
+# Power Apps Canvas screen source YAML
+# Screen: scrRequests
+#
+# Assumptions:
+# - Your existing component is named AppShell and is available in this app.
+# - Your SharePoint data source is named Requests.
+# - Requests columns:
+#     Title (text), RequestNumber (text), Status (Choice),
+#     RequestorName (text), RequestorEmail (text), Department (text),
+#     Description (multiple lines), Amount (currency/number)
+#
+# IMPORTANT:
+# Power Apps source YAML is version-sensitive. This file is a screen template
+# intended for the Canvas source-code editor / unpacked .pa.yaml workflow.
+# If your AppShell component has a different instance schema or property names,
+# adjust the cmpAppShell block and the Content* property references accordingly.
+# The screen references AppShell; it does not redefine the component.
+
+Screens:
+  scrRequests:
+    Properties:
+      Fill: =ColorValue("#F5F7FB")
+      LoadingSpinnerColor: =ColorValue("#2563EB")
+      OnVisible: |-
+        =Set(varSelectedRequest, Blank());
+        Set(varShowRequestForm, false);
+        Set(varIsNewRequest, false);
+        Set(varRequestSearch, "");
+        Set(varStatusFilter, "All");
+        Set(varShowMobileDetails, false);
+        Refresh(Requests)
+    Children:
+      - cmpAppShell:
+          Control: AppShell
+          Properties:
+            Width: =Parent.Width
+            Height: =Parent.Height
+            ContentX: =0
+            ContentY: =0
+            ContentWidth: =Parent.Width
+            ContentHeight: =Parent.Height
+            # Map these properties to the names exposed by your existing AppShell.
+            # If the component exposes a content slot instead, place the screen
+            # content container in that slot in Power Apps Studio.
+
+      - conPage:
+          Control: GroupContainer@1.3.0
+          Variant: AutoLayout
+          Properties:
+            X: =0
+            Y: =0
+            Width: =Parent.Width
+            Height: =Parent.Height
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutGap: =16
+            PaddingLeft: =If(App.Width < 768, 16, 28)
+            PaddingRight: =If(App.Width < 768, 16, 28)
+            PaddingTop: =If(App.Width < 768, 16, 24)
+            PaddingBottom: =16
+            Fill: =ColorValue("#F5F7FB")
+          Children:
+            - conHeader:
+                Control: GroupContainer@1.3.0
+                Variant: AutoLayout
+                Properties:
+                  Fill: =Color.Transparent
+                  LayoutDirection: =If(App.Width < 600, LayoutDirection.Vertical, LayoutDirection.Horizontal)
+                  LayoutAlignItems: =LayoutAlignItems.Center
+                  LayoutJustifyContent: =LayoutJustifyContent.SpaceBetween
+                  LayoutGap: =12
+                  Height: =If(App.Width < 600, 92, 56)
+                  LayoutMinHeight: =56
+                Children:
+                  - conHeading:
+                      Control: GroupContainer@1.3.0
+                      Variant: AutoLayout
+                      Properties:
+                        Fill: =Color.Transparent
+                        LayoutDirection: =LayoutDirection.Vertical
+                        LayoutGap: =2
+                        LayoutMinWidth: =220
+                      Children:
+                        - lblPageTitle:
+                            Control: Label@2.5.1
+                            Properties:
+                              Text: ="Requests"
+                              Font: =Font.'Segoe UI'
+                              FontWeight: =FontWeight.Bold
+                              Size: =If(App.Width < 600, 22, 26)
+                              Color: =ColorValue("#172033")
+                              Height: =34
+                              Width: =Parent.Width
+                        - lblPageSubtitle:
+                            Control: Label@2.5.1
+                            Properties:
+                              Text: ="Review, track and manage submitted requests"
+                              Font: =Font.'Segoe UI'
+                              Size: =12
+                              Color: =ColorValue("#687386")
+                              Height: =20
+                              Width: =Parent.Width
+                  - btnNewRequest:
+                      Control: Button@0.0.45
+                      Properties:
+                        Text: ="+ New request"
+                        AccessibleLabel: ="Create a new request"
+                        Appearance: = 'ButtonCanvas.Appearance'.Primary
+                        BasePaletteColor: =ColorValue("#2563EB")
+                        Width: =If(App.Width < 600, Parent.Width, 150)
+                        Height: =40
+                        OnSelect: |-
+                          =Set(varIsNewRequest, true);
+                          Set(varShowRequestForm, true);
+                          Set(varSelectedRequest, Blank());
+                          NewForm(frmRequest)
+
+            - conKpis:
+                Control: GroupContainer@1.3.0
+                Variant: AutoLayout
+                Properties:
+                  Fill: =Color.Transparent
+                  LayoutDirection: =If(App.Width < 700, LayoutDirection.Vertical, LayoutDirection.Horizontal)
+                  LayoutGap: =12
+                  Height: =If(App.Width < 700, 252, 94)
+                  LayoutMinHeight: =94
+                Children:
+                  - cardTotal:
+                      Control: GroupContainer@1.3.0
+                      Variant: ManualLayout
+                      Properties:
+                        Fill: =Color.White
+                        BorderColor: =ColorValue("#E5EAF1")
+                        BorderThickness: =1
+                        RadiusTopLeft: =12
+                        RadiusTopRight: =12
+                        RadiusBottomLeft: =12
+                        RadiusBottomRight: =12
+                        LayoutMinWidth: =150
+                      Children:
+                        - lblTotalCaption:
+                            Control: Label@2.5.1
+                            Properties:
+                              Text: ="TOTAL REQUESTS"
+                              X: =16
+                              Y: =14
+                              Width: =Parent.Width - 32
+                              Height: =18
+                              Size: =9
+                              FontWeight: =FontWeight.Semibold
+                              Color: =ColorValue("#7A8495")
+                        - lblTotalValue:
+                            Control: Label@2.5.1
+                            Properties:
+                              Text: =CountRows(Requests)
+                              X: =16
+                              Y: =36
+                              Width: =Parent.Width - 32
+                              Height: =36
+                              Size: =24
+                              FontWeight: =FontWeight.Bold
+                              Color: =ColorValue("#172033")
+                  - cardPending:
+                      Control: GroupContainer@1.3.0
+                      Variant: ManualLayout
+                      Properties:
+                        Fill: =Color.White
+                        BorderColor: =ColorValue("#E5EAF1")
+                        BorderThickness: =1
+                        RadiusTopLeft: =12
+                        RadiusTopRight: =12
+                        RadiusBottomLeft: =12
+                        RadiusBottomRight: =12
+                        LayoutMinWidth: =150
+                      Children:
+                        - lblPendingCaption:
+                            Control: Label@2.5.1
+                            Properties:
+                              Text: ="PENDING"
+                              X: =16
+                              Y: =14
+                              Width: =Parent.Width - 32
+                              Height: =18
+                              Size: =9
+                              FontWeight: =FontWeight.Semibold
+                              Color: =ColorValue("#7A8495")
+                        - lblPendingValue:
+                            Control: Label@2.5.1
+                            Properties:
+                              Text: =CountIf(Requests, Status.Value = "Pending")
+                              X: =16
+                              Y: =36
+                              Width: =Parent.Width - 32
+                              Height: =36
+                              Size: =24
+                              FontWeight: =FontWeight.Bold
+                              Color: =ColorValue("#B7791F")
+                  - cardApproved:
+                      Control: GroupContainer@1.3.0
+                      Variant: ManualLayout
+                      Properties:
+                        Fill: =Color.White
+                        BorderColor: =ColorValue("#E5EAF1")
+                        BorderThickness: =1
+                        RadiusTopLeft: =12
+                        RadiusTopRight: =12
+                        RadiusBottomLeft: =12
+                        RadiusBottomRight: =12
+                        LayoutMinWidth: =150
+                      Children:
+                        - lblApprovedCaption:
+                            Control: Label@2.5.1
+                            Properties:
+                              Text: ="APPROVED"
+                              X: =16
+                              Y: =14
+                              Width: =Parent.Width - 32
+                              Height: =18
+                              Size: =9
+                              FontWeight: =FontWeight.Semibold
+                              Color: =ColorValue("#7A8495")
+                        - lblApprovedValue:
+                            Control: Label@2.5.1
+                            Properties:
+                              Text: =CountIf(Requests, Status.Value = "Approved")
+                              X: =16
+                              Y: =36
+                              Width: =Parent.Width - 32
+                              Height: =36
+                              Size: =24
+                              FontWeight: =FontWeight.Bold
+                              Color: =ColorValue("#16845B")
+                  - cardRejected:
+                      Control: GroupContainer@1.3.0
+                      Variant: ManualLayout
+                      Properties:
+                        Fill: =Color.White
+                        BorderColor: =ColorValue("#E5EAF1")
+                        BorderThickness: =1
+                        RadiusTopLeft: =12
+                        RadiusTopRight: =12
+                        RadiusBottomLeft: =12
+                        RadiusBottomRight: =12
+                        LayoutMinWidth: =150
+                      Children:
+                        - lblRejectedCaption:
+                            Control: Label@2.5.1
+                            Properties:
+                              Text: ="REJECTED"
+                              X: =16
+                              Y: =14
+                              Width: =Parent.Width - 32
+                              Height: =18
+                              Size: =9
+                              FontWeight: =FontWeight.Semibold
+                              Color: =ColorValue("#7A8495")
+                        - lblRejectedValue:
+                            Control: Label@2.5.1
+                            Properties:
+                              Text: =CountIf(Requests, Status.Value = "Rejected")
+                              X: =16
+                              Y: =36
+                              Width: =Parent.Width - 32
+                              Height: =36
+                              Size: =24
+                              FontWeight: =FontWeight.Bold
+                              Color: =ColorValue("#C2414B")
+
+            - conWorkspace:
+                Control: GroupContainer@1.3.0
+                Variant: AutoLayout
+                Properties:
+                  Fill: =Color.Transparent
+                  LayoutDirection: =If(App.Width < 900, LayoutDirection.Vertical, LayoutDirection.Horizontal)
+                  LayoutGap: =16
+                  LayoutMinHeight: =400
+                  Height: =Parent.Height - conHeader.Height - conKpis.Height - 48
+                Children:
+                  - conRequestList:
+                      Control: GroupContainer@1.3.0
+                      Variant: AutoLayout
+                      Properties:
+                        Fill: =Color.White
+                        BorderColor: =ColorValue("#E5EAF1")
+                        BorderThickness: =1
+                        RadiusTopLeft: =12
+                        RadiusTopRight: =12
+                        RadiusBottomLeft: =12
+                        RadiusBottomRight: =12
+                        LayoutDirection: =LayoutDirection.Vertical
+                        LayoutGap: =10
+                        PaddingLeft: =16
+                        PaddingRight: =16
+                        PaddingTop: =16
+                        PaddingBottom: =12
+                        Width: =If(App.Width < 900, Parent.Width, 420)
+                        LayoutMinWidth: =If(App.Width < 900, 0, 320)
+                        LayoutMinHeight: =300
+                      Children:
+                        - lblListTitle:
+                            Control: Label@2.5.1
+                            Properties:
+                              Text: ="All requests"
+                              FontWeight: =FontWeight.Semibold
+                              Size: =16
+                              Color: =ColorValue("#172033")
+                              Height: =28
+                              Width: =Parent.Width
+                        - txtSearchRequests:
+                            Control: TextInput@0.0.54
+                            Properties:
+                              Placeholder: ="Search requests..."
+                              AccessibleLabel: ="Search requests by title, number or requestor"
+                              Width: =Parent.Width
+                              Height: =40
+                              OnChange: =Set(varRequestSearch, Self.Value)
+                        - ddStatusFilter:
+                            Control: DropDown@0.0.45
+                            Properties:
+                              Items: =["All", "Pending", "Approved", "Rejected"]
+                              DefaultSelectedItems: =["All"]
+                              Width: =Parent.Width
+                              Height: =40
+                              OnChange: =Set(varStatusFilter, Self.Selected.Value)
+                        - galRequests:
+                            Control: Gallery@2.15.0
+                            Variant: BrowseLayout_Vertical_TwoTextOneImageVariant_ver5.0
+                            Properties:
+                              Items: |-
+                                =SortByColumns(
+                                    Filter(
+                                        Requests,
+                                        (varStatusFilter = "All" || Status.Value = varStatusFilter) &&
+                                        (
+                                            IsBlank(varRequestSearch) ||
+                                            StartsWith(Title, varRequestSearch) ||
+                                            StartsWith(RequestNumber, varRequestSearch) ||
+                                            StartsWith(RequestorName, varRequestSearch)
+                                        )
+                                    ),
+                                    "Created",
+                                    SortOrder.Descending
+                                )
+                              TemplateSize: =92
+                              TemplatePadding: =4
+                              Width: =Parent.Width
+                              Height: =Parent.Height - 150
+                              OnSelect: |-
+                                =Set(varSelectedRequest, ThisItem);
+                                Set(varShowRequestForm, false);
+                                Set(varShowMobileDetails, true)
+                            Children:
+                              - recGalleryItem:
+                                  Control: Rectangle@2.3.0
+                                  Properties:
+                                    X: =0
+                                    Y: =0
+                                    Width: =Parent.TemplateWidth
+                                    Height: =Parent.TemplateHeight - 4
+                                    Fill: =If(ThisItem.IsSelected, ColorValue("#EFF6FF"), Color.White)
+                                    BorderColor: =If(ThisItem.IsSelected, ColorValue("#93C5FD"), ColorValue("#E9EDF3"))
+                                    BorderThickness: =1
+                              - lblRequestNumber:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    Text: =ThisItem.RequestNumber
+                                    X: =12
+                                    Y: =10
+                                    Width: =Parent.TemplateWidth - 100
+                                    Height: =18
+                                    Size: =10
+                                    FontWeight: =FontWeight.Semibold
+                                    Color: =ColorValue("#2563EB")
+                              - lblRequestTitle:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    Text: =ThisItem.Title
+                                    X: =12
+                                    Y: =30
+                                    Width: =Parent.TemplateWidth - 24
+                                    Height: =22
+                                    Size: =13
+                                    FontWeight: =FontWeight.Semibold
+                                    Color: =ColorValue("#172033")
+                              - lblRequestor:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    Text: =ThisItem.RequestorName & "  •  " & ThisItem.Department
+                                    X: =12
+                                    Y: =55
+                                    Width: =Parent.TemplateWidth - 24
+                                    Height: =18
+                                    Size: =10
+                                    Color: =ColorValue("#7A8495")
+                              - lblRequestStatus:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    Text: =ThisItem.Status.Value
+                                    X: =Parent.TemplateWidth - 94
+                                    Y: =10
+                                    Width: =82
+                                    Height: =22
+                                    Align: =Align.Center
+                                    Size: =9
+                                    FontWeight: =FontWeight.Semibold
+                                    Color: =Switch(ThisItem.Status.Value, "Approved", ColorValue("#16845B"), "Rejected", ColorValue("#C2414B"), ColorValue("#B7791F"))
+                                    Fill: =Switch(ThisItem.Status.Value, "Approved", ColorValue("#E8F6EF"), "Rejected", ColorValue("#FCEBEC"), ColorValue("#FFF5DF"))
+                                    RadiusTopLeft: =10
+                                    RadiusTopRight: =10
+                                    RadiusBottomLeft: =10
+                                    RadiusBottomRight: =10
+
+                  - conRequestDetails:
+                      Control: GroupContainer@1.3.0
+                      Variant: AutoLayout
+                      Properties:
+                        Visible: =App.Width >= 900 || varShowMobileDetails
+                        Fill: =Color.White
+                        BorderColor: =ColorValue("#E5EAF1")
+                        BorderThickness: =1
+                        RadiusTopLeft: =12
+                        RadiusTopRight: =12
+                        RadiusBottomLeft: =12
+                        RadiusBottomRight: =12
+                        LayoutDirection: =LayoutDirection.Vertical
+                        LayoutGap: =12
+                        PaddingLeft: =20
+                        PaddingRight: =20
+                        PaddingTop: =18
+                        PaddingBottom: =18
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =300
+                      Children:
+                        - conDetailHeader:
+                            Control: GroupContainer@1.3.0
+                            Variant: AutoLayout
+                            Properties:
+                              Fill: =Color.Transparent
+                              LayoutDirection: =LayoutDirection.Horizontal
+                              LayoutAlignItems: =LayoutAlignItems.Center
+                              LayoutJustifyContent: =LayoutJustifyContent.SpaceBetween
+                              Height: =42
+                              LayoutMinHeight: =42
+                            Children:
+                              - lblDetailTitle:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    Text: =If(IsBlank(varSelectedRequest), "Request details", "Request details")
+                                    FontWeight: =FontWeight.Semibold
+                                    Size: =16
+                                    Color: =ColorValue("#172033")
+                                    Width: =Parent.Width - 100
+                                    Height: =32
+                              - btnBackToList:
+                                  Control: Button@0.0.45
+                                  Properties:
+                                    Text: ="Back"
+                                    Visible: =App.Width < 900
+                                    Appearance: = 'ButtonCanvas.Appearance'.Subtle
+                                    Width: =72
+                                    Height: =34
+                                    OnSelect: =Set(varShowMobileDetails, false)
+                        - lblEmptyDetails:
+                            Control: Label@2.5.1
+                            Properties:
+                              Visible: =IsBlank(varSelectedRequest) && !varShowRequestForm
+                              Text: ="Select a request from the list to see its details."
+                              Color: =ColorValue("#7A8495")
+                              Size: =12
+                              Align: =Align.Center
+                              VerticalAlign: =VerticalAlign.Middle
+                              Width: =Parent.Width
+                              Height: =120
+                        - conSelectedDetails:
+                            Control: GroupContainer@1.3.0
+                            Variant: AutoLayout
+                            Properties:
+                              Visible: =!IsBlank(varSelectedRequest) && !varShowRequestForm
+                              Fill: =Color.Transparent
+                              LayoutDirection: =LayoutDirection.Vertical
+                              LayoutGap: =12
+                              LayoutMinHeight: =260
+                            Children:
+                              - lblSelectedNumber:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    Text: =Coalesce(varSelectedRequest.RequestNumber, "Request")
+                                    Color: =ColorValue("#2563EB")
+                                    Size: =11
+                                    FontWeight: =FontWeight.Semibold
+                                    Height: =20
+                                    Width: =Parent.Width
+                              - lblSelectedTitle:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    Text: =varSelectedRequest.Title
+                                    Color: =ColorValue("#172033")
+                                    Size: =22
+                                    FontWeight: =FontWeight.Bold
+                                    Height: =34
+                                    Width: =Parent.Width
+                              - lblSelectedStatus:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    Text: ="Status: " & varSelectedRequest.Status.Value
+                                    Color: =Switch(varSelectedRequest.Status.Value, "Approved", ColorValue("#16845B"), "Rejected", ColorValue("#C2414B"), ColorValue("#B7791F"))
+                                    Size: =11
+                                    FontWeight: =FontWeight.Semibold
+                                    Height: =24
+                                    Width: =Parent.Width
+                              - lblRequestorDetail:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    Text: ="Requested by  " & Coalesce(varSelectedRequest.RequestorName, "—") & "  •  " & Coalesce(varSelectedRequest.RequestorEmail, "")
+                                    Color: =ColorValue("#526071")
+                                    Size: =11
+                                    Height: =26
+                                    Width: =Parent.Width
+                              - lblDepartmentDetail:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    Text: ="Department: " & Coalesce(varSelectedRequest.Department, "—")
+                                    Color: =ColorValue("#526071")
+                                    Size: =11
+                                    Height: =24
+                                    Width: =Parent.Width
+                              - lblAmountDetail:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    Text: ="Amount: " & Text(Coalesce(varSelectedRequest.Amount, 0), "[$-en-GB]£#,##0.00")
+                                    Color: =ColorValue("#526071")
+                                    Size: =11
+                                    Height: =24
+                                    Width: =Parent.Width
+                              - lblDescriptionCaption:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    Text: ="DESCRIPTION"
+                                    Color: =ColorValue("#7A8495")
+                                    Size: =9
+                                    FontWeight: =FontWeight.Semibold
+                                    Height: =18
+                                    Width: =Parent.Width
+                              - lblDescriptionDetail:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    Text: =Coalesce(varSelectedRequest.Description, "No description provided.")
+                                    Color: =ColorValue("#344054")
+                                    Size: =12
+                                    AutoHeight: =true
+                                    Width: =Parent.Width
+                              - conDetailActions:
+                                  Control: GroupContainer@1.3.0
+                                  Variant: AutoLayout
+                                  Properties:
+                                    Fill: =Color.Transparent
+                                    LayoutDirection: =If(App.Width < 600, LayoutDirection.Vertical, LayoutDirection.Horizontal)
+                                    LayoutGap: =8
+                                    Height: =If(App.Width < 600, 132, 44)
+                                    LayoutMinHeight: =44
+                                  Children:
+                                    - btnApprove:
+                                        Control: Button@0.0.45
+                                        Properties:
+                                          Text: ="Approve"
+                                          Visible: =varSelectedRequest.Status.Value = "Pending"
+                                          Appearance: = 'ButtonCanvas.Appearance'.Primary
+                                          BasePaletteColor: =ColorValue("#16845B")
+                                          Width: =If(App.Width < 600, Parent.Width, 110)
+                                          Height: =40
+                                          OnSelect: |-
+                                            =IfError(
+                                                Patch(Requests, varSelectedRequest, {Status: {Value: "Approved"}}),
+                                                Notify("Could not approve this request. " & FirstError.Message, NotificationType.Error),
+                                                Notify("Request approved.", NotificationType.Success);
+                                                Refresh(Requests);
+                                                Set(varSelectedRequest, LookUp(Requests, ID = varSelectedRequest.ID))
+                                            )
+                                    - btnReject:
+                                        Control: Button@0.0.45
+                                        Properties:
+                                          Text: ="Reject"
+                                          Visible: =varSelectedRequest.Status.Value = "Pending"
+                                          Appearance: = 'ButtonCanvas.Appearance'.Secondary
+                                          BasePaletteColor: =ColorValue("#C2414B")
+                                          Width: =If(App.Width < 600, Parent.Width, 100)
+                                          Height: =40
+                                          OnSelect: |-
+                                            =IfError(
+                                                Patch(Requests, varSelectedRequest, {Status: {Value: "Rejected"}}),
+                                                Notify("Could not reject this request. " & FirstError.Message, NotificationType.Error),
+                                                Notify("Request rejected.", NotificationType.Success);
+                                                Refresh(Requests);
+                                                Set(varSelectedRequest, LookUp(Requests, ID = varSelectedRequest.ID))
+                                            )
+                                    - btnEditRequest:
+                                        Control: Button@0.0.45
+                                        Properties:
+                                          Text: ="Edit"
+                                          Appearance: = 'ButtonCanvas.Appearance'.Subtle
+                                          Width: =If(App.Width < 600, Parent.Width, 80)
+                                          Height: =40
+                                          OnSelect: |-
+                                            =Set(varIsNewRequest, false);
+                                            Set(varShowRequestForm, true);
+                                            EditForm(frmRequest)
+
+                        - conRequestForm:
+                            Control: GroupContainer@1.3.0
+                            Variant: AutoLayout
+                            Properties:
+                              Visible: =varShowRequestForm
+                              Fill: =Color.Transparent
+                              LayoutDirection: =LayoutDirection.Vertical
+                              LayoutGap: =8
+                              LayoutMinHeight: =300
+                            Children:
+                              - lblFormHeading:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    Text: =If(varIsNewRequest, "New request", "Edit request")
+                                    Size: =20
+                                    FontWeight: =FontWeight.Bold
+                                    Color: =ColorValue("#172033")
+                                    Height: =32
+                                    Width: =Parent.Width
+                              - frmRequest:
+                                  Control: Form@2.4.4
+                                  Variant: Classic
+                                  Properties:
+                                    DataSource: =Requests
+                                    Item: =If(varIsNewRequest, Defaults(Requests), varSelectedRequest)
+                                    DefaultMode: =If(varIsNewRequest, FormMode.New, FormMode.Edit)
+                                    Layout: =FormLayout.Vertical
+                                    Width: =Parent.Width
+                                    Height: =Parent.Height - 100
+                                    OnSuccess: |-
+                                      =Notify("Request saved.", NotificationType.Success);
+                                      Refresh(Requests);
+                                      Set(varSelectedRequest, frmRequest.LastSubmit);
+                                      Set(varShowRequestForm, false);
+                                      Set(varIsNewRequest, false)
+                                    OnFailure: =Notify("Could not save the request. " & frmRequest.Error, NotificationType.Error)
+                                  Children:
+                                    - Title_DataCard:
+                                        Control: TypedDataCard@1.0.7
+                                        Variant: TextualEdit
+                                        Properties:
+                                          DataField: ="Title"
+                                          DisplayName: ="Title"
+                                          Required: =true
+                                          Update: =txtFormTitle.Value
+                                          Width: =Parent.Width
+                                          Height: =76
+                                        Children:
+                                          - lblFormTitle:
+                                              Control: Label@2.5.1
+                                              Properties:
+                                                Text: ="Request title"
+                                                X: =0
+                                                Y: =0
+                                                Width: =Parent.Width
+                                                Height: =24
+                                          - txtFormTitle:
+                                              Control: TextInput@0.0.54
+                                              Properties:
+                                                Default: =Parent.Default
+                                                Value: =Parent.Default
+                                                X: =0
+                                                Y: =26
+                                                Width: =Parent.Width
+                                                Height: =40
+                                    - Description_DataCard:
+                                        Control: TypedDataCard@1.0.7
+                                        Variant: TextualEdit
+                                        Properties:
+                                          DataField: ="Description"
+                                          DisplayName: ="Description"
+                                          Update: =txtFormDescription.Value
+                                          Width: =Parent.Width
+                                          Height: =120
+                                        Children:
+                                          - lblFormDescription:
+                                              Control: Label@2.5.1
+                                              Properties:
+                                                Text: ="Description"
+                                                X: =0
+                                                Y: =0
+                                                Width: =Parent.Width
+                                                Height: =24
+                                          - txtFormDescription:
+                                              Control: TextInput@0.0.54
+                                              Properties:
+                                                Default: =Parent.Default
+                                                Value: =Parent.Default
+                                                Mode: ='TextInputCanvas.Mode'.Multiline
+                                                X: =0
+                                                Y: =26
+                                                Width: =Parent.Width
+                                                Height: =84
+                              - conFormActions:
+                                  Control: GroupContainer@1.3.0
+                                  Variant: AutoLayout
+                                  Properties:
+                                    Fill: =Color.Transparent
+                                    LayoutDirection: =LayoutDirection.Horizontal
+                                    LayoutJustifyContent: =LayoutJustifyContent.End
+                                    LayoutGap: =8
+                                    Height: =44
+                                    LayoutMinHeight: =44
+                                  Children:
+                                    - btnCancelForm:
+                                        Control: Button@0.0.45
+                                        Properties:
+                                          Text: ="Cancel"
+                                          Appearance: = 'ButtonCanvas.Appearance'.Subtle
+                                          Width: =90
+                                          Height: =40
+                                          OnSelect: |-
+                                            =ResetForm(frmRequest);
+                                            Set(varShowRequestForm, false);
+                                            Set(varIsNewRequest, false)
+                                    - btnSaveForm:
+                                        Control: Button@0.0.45
+                                        Properties:
+                                          Text: ="Save request"
+                                          Appearance: = 'ButtonCanvas.Appearance'.Primary
+                                          Width: =120
+                                          Height: =40
+                                          OnSelect: =SubmitForm(frmRequest)
